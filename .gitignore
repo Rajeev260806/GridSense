@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Virtual Environments
+.env
+.venv/
+venv/
+ENV/
+env/
+
+# Data and Databases
+data/raw/
+data/processed/
+data/cold/
+*.duckdb
+*.db
+*.parquet
+
+# Logs
+logs/
+*.log
+
+# Spark / Hadoop / Checkpoints
+spark-warehouse/
+checkpoint/
+checkpoints/
+
+# IDE and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Project Specific (Downloaded JDK & Winutils)
+jdk11/
+jdk11.zip
+hadoop/
