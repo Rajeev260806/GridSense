@@ -55,17 +55,17 @@ How to use this file: work one phase at a time. Tick the boxes, and do not start
 **Goal:** understand the real data and agree on every interface so neither member blocks the other.
 
 ### Tasks
-- [ ] Profile all files: rows, columns, NaN %, min/max, negative and zero counts; metadata missingness per column
-- [ ] Pick the **dev slice** (one site, a few buildings, a few months of electricity)
-- [ ] Pick the **ML subset** (100–200 buildings from ≥3 sites, fixed seed)
-- [ ] Decide producer defaults: replay window (7 days), tick seconds (2), fault and anomaly injection rates
-- [ ] Write **CONTRACT.md** covering:
-  - [ ] Lake schemas (`clean_long`, `weather_clean`, `metadata_clean`, `agg_*`, `baseline_how`, `features_electricity`, `predictions`)
-  - [ ] Kafka event JSON schema (event_id = `meter_type|building_id|ts`)
-  - [ ] HBase tables and row keys: `meter_daily`, `site_window_metrics`, `alerts` (families, `rev(t)` rule)
-  - [ ] `baseline_how` and `predictions` schemas
-  - [ ] Folder layout and the hour-of-week formula `(dayofweek − 1) * 24 + hour`
-- [ ] Hand-make a tiny Parquet slice that follows the contract (B uses it in P2)
+- [x] Profile all files: rows, columns, NaN %, min/max, negative and zero counts; metadata missingness per column
+- [x] Pick the **dev slice** (one site, a few buildings, a few months of electricity)
+- [x] Pick the **ML subset** (100–200 buildings from ≥3 sites, fixed seed)
+- [x] Decide producer defaults: replay window (7 days), tick seconds (2), fault and anomaly injection rates
+- [x] Write **CONTRACT.md** covering:
+  - [x] Lake schemas (`clean_long`, `weather_clean`, `metadata_clean`, `agg_*`, `baseline_how`, `features_electricity`, `predictions`)
+  - [x] Kafka event JSON schema (event_id = `meter_type|building_id|ts`)
+  - [x] HBase tables and row keys: `meter_daily`, `site_window_metrics`, `alerts` (families, `rev(t)` rule)
+  - [x] `baseline_how` and `predictions` schemas
+  - [x] Folder layout and the hour-of-week formula `(dayofweek − 1) * 24 + hour`
+- [x] Hand-make a tiny Parquet slice that follows the contract (B uses it in P2)
 
 **Done when:** both members sign off on CONTRACT.md and the tiny slice exists.
 
