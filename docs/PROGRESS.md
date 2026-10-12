@@ -14,8 +14,8 @@ This document tracks the live implementation status of the GridSense platform ac
 |---|---|---|---|---|
 | **P0** | Machine Setup and Smoke Tests | Both | **Done & Verified** | All 8 smoke tests pass on local machine |
 | **P1** | Architecture and Interface Contract | Both | **Done & Verified** | `CONTRACT.md` signed off & dev slice created |
-| **P2** | Parallel Build: Lake ETL & Streaming Skeleton | Member A, B | **Not Started (Next)** | Parquet lake written; 100 events reach HBase |
-| **P3** | Core Pipelines (Warehouse & Streaming Queries) | Member A, B | **Not Started** | Live window rows appear in HBase; SQL clean |
+| **P2** | Parallel Build: Lake ETL & Streaming Skeleton | Member A, B | **Done & Verified** | Parquet lake written; 100 events reach HBase |
+| **P3** | Core Pipelines (Warehouse & Streaming Queries) | Member A, B | **Not Started (Next)** | Live window rows appear in HBase; SQL clean |
 | **P4** | Intelligence: ML Forecasting & Anomaly Engine | Member A, B | **Not Started** | Model metrics recorded; alerts trigger live |
 | **P5** | Integration and Verification | Both | **Not Started** | Full replay completed & verification report signed |
 | **P6** | Dashboard Finishing, Report & Rehearsal | Both | **Not Started** | Dry run complete within presentation time |
@@ -64,21 +64,21 @@ This document tracks the live implementation status of the GridSense platform ac
 
 ---
 
-### Phase 2: Parallel Build (Next Up)
+### Phase 2: Parallel Build (Done & Verified: 2026-10-12)
 
 #### Member A (Data & Analytics)
-- [ ] **E1**: Profile raw files and save initial `quality_report`.
-- [ ] **E2**: Unpivot wide meter files (timestamp + columns per building) to long format (`clean_long`).
-- [ ] **E3**: Standardize column names, types, timestamp UTC alignment, and relative humidity.
-- [ ] **E4**: Validate readings against physical thresholds and write rejected rows with failure reasons.
-- [ ] **E5**: Impute weather data (forward-fill up to 3 hours with flags); do not zero-fill meter readings.
-- [ ] **E6**: Deduplicate records on `building_id + meter_type + ts`.
-- [ ] **E7**: Join building metadata on `building_id` and weather readings on `site_id + ts`.
-- [ ] **E8**: Write partitioned Parquet data lake partitioned by `meter_type`, `year`, and `month`.
+- [x] **E1**: Profile raw files and save initial `quality_report`.
+- [x] **E2**: Unpivot wide meter files (timestamp + columns per building) to long format (`clean_long`).
+- [x] **E3**: Standardize column names, types, timestamp UTC alignment, and relative humidity.
+- [x] **E4**: Validate readings against physical thresholds and write rejected rows with failure reasons.
+- [x] **E5**: Impute weather data (forward-fill up to 3 hours with flags); do not zero-fill meter readings.
+- [x] **E6**: Deduplicate records on `building_id + meter_type + ts`.
+- [x] **E7**: Join building metadata on `building_id` and weather readings on `site_id + ts`.
+- [x] **E8**: Write partitioned Parquet data lake partitioned by `meter_type`, `year`, and `month`.
 
 #### Member B (Streaming & Serving)
-- [ ] Initialize Kafka topic `energy_readings` with 3 partitions keyed by `building_id`.
-- [ ] Build Kafka producer replay reading `data/dev/tiny_slice.parquet` with deterministic tick timestamps.
-- [ ] Create HBase tables (`meter_daily`, `site_window_metrics`, `alerts`) with defined column families.
-- [ ] Build HappyBase writer utility functions (put, batch put, row key generator with reverse timestamps).
-- [ ] Verify first 100 events pass producer → Kafka → Spark Streaming → HBase.
+- [x] Initialize Kafka topic `energy_readings` with 3 partitions keyed by `building_id`.
+- [x] Build Kafka producer replay reading `data/dev/tiny_slice.parquet` with deterministic tick timestamps.
+- [x] Create HBase tables (`meter_daily`, `site_window_metrics`, `alerts`) with defined column families.
+- [x] Build HappyBase writer utility functions (put, batch put, row key generator with reverse timestamps).
+- [x] Verify first 100 events pass producer → Kafka → Spark Streaming → HBase.

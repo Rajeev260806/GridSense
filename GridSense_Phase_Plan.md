@@ -74,22 +74,22 @@ How to use this file: work one phase at a time. Tick the boxes, and do not start
 ## P2: Parallel Build: Lake and Streaming Skeleton
 
 ### Member A: Batch ETL to Parquet (§10)
-- [ ] E1 Profile → save `quality_report`
-- [ ] E2 Unpivot each wide file (chunks of ~200 columns + `unionByName` if slow); add `meter_type`, `unit`
-- [ ] E3 Standardise (names, types, timestamps, NaN → null, time features, `rel_humidity`)
-- [ ] E4 Validate (§10.2 rules); write rejects with a reason
-- [ ] E5 Missing values (no zero-fill; weather forward-fill ≤ 3 h with flags)
-- [ ] E6 Deduplicate on `building_id + meter_type + ts`
-- [ ] E7 Integrate: site from metadata, weather on `site_id + ts`
-- [ ] E8 `sortWithinPartitions`, write Parquet partitioned by `meter_type, year, month`
-- [ ] Test on the dev slice first, then all 8 files
+- [x] E1 Profile → save `quality_report`
+- [x] E2 Unpivot each wide file (chunks of ~200 columns + `unionByName` if slow); add `meter_type`, `unit`
+- [x] E3 Standardise (names, types, timestamps, NaN → null, time features, `rel_humidity`)
+- [x] E4 Validate (§10.2 rules); write rejects with a reason
+- [x] E5 Missing values (no zero-fill; weather forward-fill ≤ 3 h with flags)
+- [x] E6 Deduplicate on `building_id + meter_type + ts`
+- [x] E7 Integrate: site from metadata, weather on `site_id + ts`
+- [x] E8 `sortWithinPartitions`, write Parquet partitioned by `meter_type, year, month`
+- [x] Test on the dev slice first, then all 8 files
 
 ### Member B: Kafka, producer prototype, HBase
-- [ ] Create topic `energy_readings` (3 partitions, key = `building_id`)
-- [ ] Producer prototype reading the tiny Parquet slice: tick logic, deterministic event_id
-- [ ] Create HBase tables (`meter_daily` with families h and a; `site_window_metrics` family w; `alerts` family a)
-- [ ] happybase writer helpers (put, batch, read helpers)
-- [ ] Idempotent key builders (`rev(t)` = 9999999999999 − epoch_ms, zero-padded to 13)
+- [x] Create topic `energy_readings` (3 partitions, key = `building_id`)
+- [x] Producer prototype reading the tiny Parquet slice: tick logic, deterministic event_id
+- [x] Create HBase tables (`meter_daily` with families h and a; `site_window_metrics` family w; `alerts` family a)
+- [x] happybase writer helpers (put, batch, read helpers)
+- [x] Idempotent key builders (`rev(t)` = 9999999999999 − epoch_ms, zero-padded to 13)
 
 **Done when:** A: lake written for all meter types. B: 100 events travel producer → Kafka → HBase.
 
