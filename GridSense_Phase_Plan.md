@@ -37,14 +37,14 @@ How to use this file: work one phase at a time. Tick the boxes, and do not start
 ### Smoke tests (Appendix A)
 | # | Test | Passes when | Done |
 |---|---|---|---|
-| 1 | Clone BDG2, list files | 8 raw meter files, weather, metadata present; sizes noted | [ ] |
-| 2 | Spark reads one wide meter CSV | Row count = 17,544 | [ ] |
-| 3 | Kafka: start broker, create topic, produce/consume 10 msgs | Ordered per key | [ ] |
-| 4 | Spark `readStream` from Kafka to console | Messages appear | [ ] |
-| 5 | HBase standalone + Thrift; happybase create/put/get | Row read back | [ ] |
-| 6 | `foreachBatch` writes 100 rows to HBase via happybase | Rows visible in HBase shell | [ ] |
-| 7 | DuckDB reads a Spark-written Parquet | Query returns rows | [ ] |
-| 8 | Streamlit page reads one HBase row and one DuckDB row | Both displayed | [ ] |
+| 1 | Clone BDG2, list files | 8 raw meter files, weather, metadata present; sizes noted | [x] |
+| 2 | Spark reads one wide meter CSV | Row count = 17,544 | [x] |
+| 3 | Kafka: start broker, create topic, produce/consume 10 msgs | Ordered per key | [x] |
+| 4 | Spark `readStream` from Kafka to console | Messages appear | [x] |
+| 5 | HBase standalone + Thrift; happybase create/put/get | Row read back | [x] |
+| 6 | `foreachBatch` writes 100 rows to HBase via happybase | Rows visible in HBase shell | [x] |
+| 7 | DuckDB reads a Spark-written Parquet | Query returns rows | [x] |
+| 8 | Streamlit page reads one HBase row and one DuckDB row | Both displayed | [x] |
 
 **Done when:** all 8 pass. If test 5 or 6 fails, fix it now (it is the biggest integration risk). Fallback: batch-load aggregates into HBase with the same client.
 

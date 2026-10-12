@@ -1,6 +1,27 @@
 import os
+import sys
 import time
 import duckdb
+
+# Ensure local JDK 11 and Hadoop winutils are discovered on Windows
+if "JAVA_HOME" not in os.environ or not os.path.exists(os.environ["JAVA_HOME"]):
+    local_jdk = os.path.abspath("jdk11")
+    if os.path.exists(local_jdk):
+        os.environ["JAVA_HOME"] = local_jdk
+
+if "HADOOP_HOME" not in os.environ or not os.path.exists(os.environ["HADOOP_HOME"]):
+    local_hadoop = os.path.abspath("hadoop")
+    if os.path.exists(local_hadoop):
+        os.environ["HADOOP_HOME"] = local_hadoop
+
+if "JAVA_HOME" in os.environ:
+    os.environ["PATH"] = os.path.join(os.environ["JAVA_HOME"], "bin") + os.pathsep + os.environ.get("PATH", "")
+if "HADOOP_HOME" in os.environ:
+    os.environ["PATH"] = os.path.join(os.environ["HADOOP_HOME"], "bin") + os.pathsep + os.environ.get("PATH", "")
+
+# Ensure PySpark workers use the active virtualenv Python
+os.environ["PYSPARK_PYTHON"] = sys.executable
+os.environ["PYSPARK_DRIVER_PYTHON"] = sys.executable
 
 def run_tests():
     print("--- Running P0 Smoke Tests ---")
@@ -91,7 +112,7 @@ def run_tests():
         dummy_df.write.mode("overwrite").parquet("data/raw/dummy.parquet")
         
         # Read with duckdb
-        res = duckdb.query("SELECT count(*) FROM 'data/raw/dummy.parquet'").fetchone()
+        res = duckdb.query("SELECT count(*) FROM 'data/raw/dummy.parquet/*.parquet'").fetchone()
         if res[0] == 2:
             print("SUCCESS Pass: DuckDB successfully read the Parquet file.")
         else:
