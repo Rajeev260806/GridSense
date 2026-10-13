@@ -6,7 +6,7 @@ st.title("GridSense P0 Smoke Test")
 
 st.header("DuckDB Test")
 try:
-    res = duckdb.query("SELECT count(*) FROM 'data/raw/dummy.parquet'").fetchone()
+    res = duckdb.query("SELECT count(*) FROM 'data/raw/dummy.parquet/*.parquet'").fetchone()
     st.success(f"DuckDB works! Row count from dummy.parquet: {res[0]}")
 except Exception as e:
     st.error(f"DuckDB failed: {e}")

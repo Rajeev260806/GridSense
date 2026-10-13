@@ -12,9 +12,8 @@ ENV/
 env/
 
 # Data and Databases
-data/raw/
-data/processed/
-data/cold/
+data/
+*.crc
 *.duckdb
 *.db
 *.parquet

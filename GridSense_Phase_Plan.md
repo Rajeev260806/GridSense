@@ -37,14 +37,14 @@ How to use this file: work one phase at a time. Tick the boxes, and do not start
 ### Smoke tests (Appendix A)
 | # | Test | Passes when | Done |
 |---|---|---|---|
-| 1 | Clone BDG2, list files | 8 raw meter files, weather, metadata present; sizes noted | [ ] |
-| 2 | Spark reads one wide meter CSV | Row count = 17,544 | [ ] |
-| 3 | Kafka: start broker, create topic, produce/consume 10 msgs | Ordered per key | [ ] |
-| 4 | Spark `readStream` from Kafka to console | Messages appear | [ ] |
-| 5 | HBase standalone + Thrift; happybase create/put/get | Row read back | [ ] |
-| 6 | `foreachBatch` writes 100 rows to HBase via happybase | Rows visible in HBase shell | [ ] |
-| 7 | DuckDB reads a Spark-written Parquet | Query returns rows | [ ] |
-| 8 | Streamlit page reads one HBase row and one DuckDB row | Both displayed | [ ] |
+| 1 | Clone BDG2, list files | 8 raw meter files, weather, metadata present; sizes noted | [x] |
+| 2 | Spark reads one wide meter CSV | Row count = 17,544 | [x] |
+| 3 | Kafka: start broker, create topic, produce/consume 10 msgs | Ordered per key | [x] |
+| 4 | Spark `readStream` from Kafka to console | Messages appear | [x] |
+| 5 | HBase standalone + Thrift; happybase create/put/get | Row read back | [x] |
+| 6 | `foreachBatch` writes 100 rows to HBase via happybase | Rows visible in HBase shell | [x] |
+| 7 | DuckDB reads a Spark-written Parquet | Query returns rows | [x] |
+| 8 | Streamlit page reads one HBase row and one DuckDB row | Both displayed | [x] |
 
 **Done when:** all 8 pass. If test 5 or 6 fails, fix it now (it is the biggest integration risk). Fallback: batch-load aggregates into HBase with the same client.
 
@@ -74,22 +74,22 @@ How to use this file: work one phase at a time. Tick the boxes, and do not start
 ## P2: Parallel Build: Lake and Streaming Skeleton
 
 ### Member A: Batch ETL to Parquet (§10)
-- [ ] E1 Profile → save `quality_report`
-- [ ] E2 Unpivot each wide file (chunks of ~200 columns + `unionByName` if slow); add `meter_type`, `unit`
-- [ ] E3 Standardise (names, types, timestamps, NaN → null, time features, `rel_humidity`)
-- [ ] E4 Validate (§10.2 rules); write rejects with a reason
-- [ ] E5 Missing values (no zero-fill; weather forward-fill ≤ 3 h with flags)
-- [ ] E6 Deduplicate on `building_id + meter_type + ts`
-- [ ] E7 Integrate: site from metadata, weather on `site_id + ts`
-- [ ] E8 `sortWithinPartitions`, write Parquet partitioned by `meter_type, year, month`
-- [ ] Test on the dev slice first, then all 8 files
+- [x] E1 Profile → save `quality_report`
+- [x] E2 Unpivot each wide file (chunks of ~200 columns + `unionByName` if slow); add `meter_type`, `unit`
+- [x] E3 Standardise (names, types, timestamps, NaN → null, time features, `rel_humidity`)
+- [x] E4 Validate (§10.2 rules); write rejects with a reason
+- [x] E5 Missing values (no zero-fill; weather forward-fill ≤ 3 h with flags)
+- [x] E6 Deduplicate on `building_id + meter_type + ts`
+- [x] E7 Integrate: site from metadata, weather on `site_id + ts`
+- [x] E8 `sortWithinPartitions`, write Parquet partitioned by `meter_type, year, month`
+- [x] Test on the dev slice first, then all 8 files
 
 ### Member B: Kafka, producer prototype, HBase
-- [ ] Create topic `energy_readings` (3 partitions, key = `building_id`)
-- [ ] Producer prototype reading the tiny Parquet slice: tick logic, deterministic event_id
-- [ ] Create HBase tables (`meter_daily` with families h and a; `site_window_metrics` family w; `alerts` family a)
-- [ ] happybase writer helpers (put, batch, read helpers)
-- [ ] Idempotent key builders (`rev(t)` = 9999999999999 − epoch_ms, zero-padded to 13)
+- [x] Create topic `energy_readings` (3 partitions, key = `building_id`)
+- [x] Producer prototype reading the tiny Parquet slice: tick logic, deterministic event_id
+- [x] Create HBase tables (`meter_daily` with families h and a; `site_window_metrics` family w; `alerts` family a)
+- [x] happybase writer helpers (put, batch, read helpers)
+- [x] Idempotent key builders (`rev(t)` = 9999999999999 − epoch_ms, zero-padded to 13)
 
 **Done when:** A: lake written for all meter types. B: 100 events travel producer → Kafka → HBase.
 
@@ -98,18 +98,18 @@ How to use this file: work one phase at a time. Tick the boxes, and do not start
 ## P3: Core Pipelines
 
 ### Member A: Warehouse, SQL, RDD
-- [ ] E9 Aggregates: `agg_building_daily`, `agg_site_hourly`, `baseline_how` (2016 only)
-- [ ] E10 Load DuckDB: views over Parquet, `dim_building`, `dim_site`, aggregate tables, `quality_report`
-- [ ] **RDD notebook** (§13.1): textFile, filter, map, flatMap, reduceByKey, aggregateByKey, sortBy/takeOrdered, distinct, join, broadcast, accumulator, cache, `toDebugString`, Spark UI DAG
-- [ ] **8 Spark SQL analyses** (§13.2); rerun #1 in DuckDB and confirm match
-- [ ] Verification checks V1–V4 (script them)
+- [x] E9 Aggregates: `agg_building_daily`, `agg_site_hourly`, `baseline_how` (2016 only)
+- [x] E10 Load DuckDB: views over Parquet, `dim_building`, `dim_site`, aggregate tables, `quality_report`
+- [x] **RDD notebook** (§13.1): textFile, filter, map, flatMap, reduceByKey, aggregateByKey, sortBy/takeOrdered, distinct, join, broadcast, accumulator, cache, `toDebugString`, Spark UI DAG
+- [x] **8 Spark SQL analyses** (§13.2); rerun #1 in DuckDB and confirm match
+- [x] Verification checks V1–V4 (script them)
 
 ### Member B: Streaming Q1 and Q2
-- [ ] Switch producer to read the real lake (electricity, 2017, chronological)
-- [ ] Add fault injection (corrupt JSON, null, negative, unknown meter, missing building, duplicates), seeded
-- [ ] **Q1:** parse with explicit schema, split valid/invalid, `dropDuplicates(event_id)` with watermark (2 h) → cold storage (`data/cold/events/`), dead-letter folder, HBase `meter_daily`
-- [ ] **Q2:** 6 h window / 1 h slide by `site_id, meter_type`; avg, max, sum, count; output mode `update` → HBase `site_window_metrics`
-- [ ] Own checkpoint folder per query; `maxOffsetsPerTrigger`, `trigger(processingTime="5 seconds")`
+- [x] Switch producer to read the real lake (electricity, 2017, chronological)
+- [x] Add fault injection (corrupt JSON, null, negative, unknown meter, missing building, duplicates), seeded
+- [x] **Q1:** parse with explicit schema, split valid/invalid, `dropDuplicates(event_id)` with watermark (2 h) → cold storage (`data/cold/events/`), dead-letter folder, HBase `meter_daily`
+- [x] **Q2:** 6 h window / 1 h slide by `site_id, meter_type`; avg, max, sum, count; output mode `update` → HBase `site_window_metrics`
+- [x] Own checkpoint folder per query; `maxOffsetsPerTrigger`, `trigger(processingTime="5 seconds")`
 
 **Done when:** live window rows appear in HBase during a replay; SQL notebooks and RDD notebook run clean.
 
