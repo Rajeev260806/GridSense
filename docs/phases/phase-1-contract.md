@@ -11,7 +11,7 @@
 
 ### 1.1 Development and Machine Learning Subsets
 - **Dev Slice**: Site `site_1`, buildings `building_1` and `building_2`, covering the first 3 months of 2016 electricity data. Used by Member B in Phase 2 for streaming skeleton testing.
-- **ML Subset**: 150 buildings selected from sites `site_1`, `site_2`, `site_3` with fixed random seed `42`.
+- **ML Subset**: 150 buildings audited for $\ge 95\%$ valid hourly readings in 2016 electricity ($\ge 8,345/8,784$ hours), balanced across 16 sites with a site cap of $\le 22$ buildings per site (persisted in `config/ml_subset_150_ids.txt` and `config/ml_subset_150_metadata.csv`), with derived relative humidity from weather `airTemperature` and `dewTemperature` via the Magnus formula.
 
 ### 1.2 Streaming Producer Defaults
 - **Replay Window**: 7 days of historical readings replayed sequentially.

@@ -46,7 +46,7 @@ This document records the architectural, technical, and algorithmic decisions ma
 
 ## Decision 5: Synthetic Mock Data Generator for Dev & Test Loops
 - **Date**: 2026-10-12
-- **Context**: The full BDG2 dataset comprises ~5 GB of raw CSVs across 8 meter types and 1,600+ buildings.
+- **Context**: The real BDG2 dataset files total ~365 MB in Git LFS (across all 8 meter types, weather, and 1,636 buildings). While raw files are already hourly-aligned across 2016–2017, the cleaned files add anomaly-detection outlier removal, removal of zero streaks over 24 hours, and removal of zero electricity readings. (Note: The ASHRAE GEPIII competition used the separate `data/meters/kaggle/` folder rather than the cleaned meter files).
 - **Decision**: Create `tests/generate_mock_data.py` and `src/phase1_setup.py` producing 17,544 rows (2 full years of hourly timestamps) across 2 buildings.
 - **Trade-offs**:
   - *Pros*: Instant smoke tests and reproducible local integration without multi-gigabyte downloads.

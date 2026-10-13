@@ -1,0 +1,151 @@
+building_id,site_id,building_id_kaggle,site_id_kaggle,primaryspaceusage,sub_primaryspaceusage,sqm,sqft,lat,lng,timezone,electricity,hotwater,chilledwater,steam,water,irrigation,solar,gas,industry,subindustry,heatingtype,yearbuilt,date_opened,numberoffloors,occupants,energystarscore,eui,site_eui,source_eui,leed_level,rating
+Robin_education_Audrea,Robin,110.0,1.0,Education,College Laboratory,2584.0,27814.0,51.51878965384613,-0.1345562307692307,Europe/London,Yes,Yes,,,,,,,Education,College/University,Heat network,2006.0,,8.0,,,,,,,G
+Robin_education_Billi,Robin,124.0,1.0,Education,College Laboratory,3560.0,38319.0,51.51878965384613,-0.1345562307692307,Europe/London,Yes,,,,,,,,Education,College/University,Gas,1900.0,,6.0,,,,,,,D
+Robin_lodging_Donna,Robin,127.0,1.0,Lodging/residential,Dormitory,2515.0,27071.0,51.51878965384613,-0.1345562307692307,Europe/London,Yes,,,,,,,,Education,College/University,Gas,,,6.0,,,,,,,D
+Robin_lodging_Elmer,Robin,129.0,1.0,Lodging/residential,Dormitory,9565.0,102957.0,51.51878965384613,-0.1345562307692307,Europe/London,Yes,,,,,,,,Education,College/University,Gas,1968.0,,7.0,,,,,,,G
+Robin_lodging_Dorthy,Robin,130.0,1.0,Lodging/residential,Dormitory,5842.9,62893.0,51.51878965384613,-0.1345562307692307,Europe/London,Yes,,,,,,,,Education,College/University,Gas,1960.0,,16.0,,,,,,,F
+Robin_lodging_Celia,Robin,132.0,1.0,Lodging/residential,Dormitory,7721.0,83108.0,51.51878965384613,-0.1345562307692307,Europe/London,Yes,,,,,,,,Education,College/University,Gas,1995.0,,8.0,,,,,,,D
+Robin_lodging_Armand,Robin,136.0,1.0,Lodging/residential,Dormitory,5246.0,56467.0,51.51878965384613,-0.1345562307692307,Europe/London,Yes,,,,,,,,Education,College/University,Gas,1960.0,,9.0,,,,,,,D
+Robin_office_Adolph,Robin,145.0,1.0,Office,Office,1321.0,14219.0,51.51878965384613,-0.1345562307692307,Europe/London,Yes,Yes,,,,,,,Education,College/University,Heat network,,,4.0,,,,,,,
+Fox_education_Delma,Fox,162.0,2.0,Education,College Classroom,9181.5,98829.0,33.42442530000004,-111.9281403999998,US/Mountain,Yes,Yes,Yes,,,,,,Education,College/University,,1968.0,,,,,,,,,
+Fox_education_Andre,Fox,168.0,2.0,Education,College Laboratory,17044.0,183460.0,33.42442530000004,-111.9281403999998,US/Mountain,Yes,Yes,Yes,,,,,,Education,College/University,,2005.0,,,,,,,,,
+Fox_education_Kim,Fox,176.0,2.0,Education,College Classroom,5782.1,62238.0,33.42442530000004,-111.9281403999998,US/Mountain,Yes,Yes,Yes,,,,,,Education,College/University,,1970.0,,,,,,,,,
+Fox_office_Berniece,Fox,178.0,2.0,Office,Office,2173.2,23392.0,33.42442530000004,-111.9281403999998,US/Mountain,Yes,,Yes,,,,,,Education,College/University,,,,,,,,,,,
+Fox_education_Elvira,Fox,181.0,2.0,Education,Student Union,13826.7,148829.0,33.42442530000004,-111.9281403999998,US/Mountain,Yes,,Yes,,,,,,Education,College/University,,2014.0,,,,,,,,,
+Fox_office_Sheila,Fox,195.0,2.0,Office,Office,901.4,9703.0,33.42442530000004,-111.9281403999998,US/Mountain,Yes,Yes,Yes,,,,,,Education,College/University,,1940.0,,,,,,,,,
+Fox_education_Claude,Fox,209.0,2.0,Education,College Laboratory,17957.6,193294.0,33.42442530000004,-111.9281403999998,US/Mountain,Yes,Yes,Yes,,,,,,Education,College/University,,2006.0,,,,,,,,,
+Fox_lodging_Warren,Fox,228.0,2.0,Lodging/residential,Dormitory,4562.3,49108.0,33.42442530000004,-111.9281403999998,US/Mountain,Yes,Yes,Yes,,,,,,Education,College/University,,1951.0,,,,,,,,,
+Fox_education_Louie,Fox,234.0,2.0,Education,College Classroom,16645.2,179167.0,33.42442530000004,-111.9281403999998,US/Mountain,Yes,Yes,Yes,,,,,,Education,College/University,,1971.0,,,,,,,,,
+Fox_assembly_Cathy,Fox,236.0,2.0,Entertainment/public assembly,Museum,13386.0,144086.0,33.42442530000004,-111.9281403999998,US/Mountain,Yes,Yes,Yes,,,,,,Education,College/University,,1989.0,,,,,,,,,
+Fox_education_Marlana,Fox,247.0,2.0,Education,College Laboratory,5997.8,64560.0,33.42442530000004,-111.9281403999998,US/Mountain,Yes,Yes,Yes,,,,,,Education,College/University,,1965.0,,,,,,,,,
+Fox_education_Lilly,Fox,250.0,2.0,Education,College Laboratory,12236.3,131710.0,33.42442530000004,-111.9281403999998,US/Mountain,Yes,Yes,Yes,,,,,,Education,College/University,,1991.0,,,,,,,,,
+Fox_assembly_Johnnie,Fox,254.0,2.0,Entertainment/public assembly,Fitness Center,23668.5,254766.0,33.42442530000004,-111.9281403999998,US/Mountain,Yes,Yes,Yes,,,,,,Education,College/University,,1989.0,,,,,,,,,
+Fox_assembly_Leeanne,Fox,262.0,2.0,Entertainment/public assembly,Sports Stadium,1932.8,20804.0,33.42442530000004,-111.9281403999998,US/Mountain,Yes,,,,,,,,Education,College/University,,1999.0,,,,,,,,,
+Fox_education_Ray,Fox,277.0,2.0,Education,Student Union,1185.5,12761.0,33.42442530000004,-111.9281403999998,US/Mountain,Yes,,Yes,,,,,,Education,College/University,,1909.0,,,,,,,,,
+Fox_education_John,Fox,279.0,2.0,Education,College Laboratory,4587.9,49384.0,33.42442530000004,-111.9281403999998,US/Mountain,Yes,Yes,Yes,,,,,,Education,College/University,,1967.0,,,,,,,,,
+Fox_lodging_Morris,Fox,286.0,2.0,Lodging/residential,Dormitory,3051.0,32841.0,33.42442530000004,-111.9281403999998,US/Mountain,Yes,Yes,Yes,,,,,,Education,College/University,,1935.0,,,,,,,,,
+Rat_education_Royal,Rat,358.0,3.0,Education,K-12 School,7218.6,77700.0,38.9035039800032,-77.0053494170663,US/Eastern,Yes,,,,,,,,,,,,,,,,,,,,
+Rat_education_Meghan,Rat,372.0,3.0,Education,K-12 School,4561.5,49100.0,38.9035039800032,-77.0053494170663,US/Eastern,Yes,,,,,,,,,,,1911.0,,,,,,,,,
+Rat_public_Faye,Rat,385.0,3.0,Public services,Fire Station,1712.4,18432.0,38.9035039800032,-77.0053494170663,US/Eastern,Yes,,,,,,,,,,,1973.0,,,,,,,,,
+Rat_education_Terese,Rat,399.0,3.0,Education,K-12 School,16722.5,180000.0,38.9035039800032,-77.0053494170663,US/Eastern,Yes,,,,,,,,,,,1939.0,,,,,,,,,
+Rat_education_Adrian,Rat,410.0,3.0,Education,K-12 School,5956.3,64113.0,38.9035039800032,-77.0053494170663,US/Eastern,Yes,,,,,,,,,,,1924.0,,,,,,,,,
+Rat_education_Tristan,Rat,,3.0,Education,K-12 School,10228.6,110100.0,38.9035039800032,-77.0053494170663,US/Eastern,Yes,,,,,,,,,,,1907.0,,,,,,,,,
+Rat_assembly_Alex,Rat,428.0,3.0,Entertainment/public assembly,Other - Recreation,129.7,1396.0,38.9035039800032,-77.0053494170663,US/Eastern,Yes,,,,,,,,,,,,,,,,,,,,
+Rat_public_Tommy,Rat,462.0,3.0,Public services,Police Station,857.1,9226.0,38.9035039800032,-77.0053494170663,US/Eastern,Yes,,,,,,,,,,,,,,,,,,,,
+Rat_office_Annis,Rat,465.0,3.0,Office,Office,594.6,6400.0,38.9035039800032,-77.0053494170663,US/Eastern,Yes,,,,,,,,,,,,,,,,,,,,
+Rat_warehouse_Breanna,Rat,505.0,3.0,Warehouse/storage,Non-Refrigerated Warehouse,4795.8,51622.0,38.9035039800032,-77.0053494170663,US/Eastern,Yes,,,,,,,,,,,1975.0,,,,,,,,,
+Rat_assembly_Suzanne,Rat,536.0,3.0,Entertainment/public assembly,Other - Recreation,182.3,1962.0,38.9035039800032,-77.0053494170663,US/Eastern,Yes,,,,,,,,,,,,,,,,,,,,
+Rat_public_Helena,Rat,549.0,3.0,Public services,Other - Public Services,1184.9,12754.0,38.9035039800032,-77.0053494170663,US/Eastern,Yes,,,,,,,,,,,1968.0,,,,,,,,,
+Bear_education_Marta,Bear,571.0,4.0,Education,Education,4455.1,47954.0,37.87190340000004,-122.26072860000008,US/Pacific,Yes,,,,,,,,,,,1980.0,,3.0,,,,,,,
+Bear_lodging_Dannie,Bear,581.0,4.0,Lodging/residential,Lodging/residential,2137.9,23012.0,37.87190340000004,-122.26072860000008,US/Pacific,Yes,,,,,,,,,,,1930.0,,3.0,,,,,,,
+Bear_public_Lowell,Bear,585.0,4.0,Public services,Public services,12299.8,132394.0,37.87190340000004,-122.26072860000008,US/Pacific,Yes,,,,,,,,,,,1949.0,,7.0,,,,,,,
+Bear_education_Sharon,Bear,627.0,4.0,Education,Education,5261.7,56637.0,37.87190340000004,-122.26072860000008,US/Pacific,Yes,,,,,,,,,,,1953.0,,5.0,,,,,,,
+Bear_parking_Gordon,Bear,633.0,4.0,Parking,Parking,9154.6,98539.0,37.87190340000004,-122.26072860000008,US/Pacific,Yes,,,,,,,,,,,1989.0,,2.0,,,,,,,
+Bear_education_Bonita,Bear,637.0,4.0,Education,Education,389.2,4189.0,37.87190340000004,-122.26072860000008,US/Pacific,Yes,,,,,,,,,,,1929.0,,3.0,,,,,,,
+Bear_parking_Bruce,Bear,651.0,4.0,Parking,Parking,28441.3,306140.0,37.87190340000004,-122.26072860000008,US/Pacific,Yes,,,,,,,,,,,2007.0,,5.0,,,,,,,
+Bear_education_Chad,Bear,653.0,4.0,Education,Education,39101.5,420885.0,37.87190340000004,-122.26072860000008,US/Pacific,Yes,,,,,,,,,,,1930.0,,8.0,,,,,,,
+Lamb_other_Minerva,Lamb,,5.0,Other,Animal Kennels,522.0,5619.0,51.49783804108846,-3.186245571244898,Europe/London,Yes,,,,,,,,Government,Animal Control,Gas,1976.0,,1.0,,,,,,,
+Lamb_assembly_Delilah,Lamb,,5.0,Entertainment/public assembly,Community Center,2887.0,31075.0,51.49783804108846,-3.186245571244898,Europe/London,Yes,,,,,,,Yes,Government,Public Assembly,Gas,1976.0,,2.0,,,,,,,B
+Lamb_assembly_Walter,Lamb,667.0,5.0,Entertainment/public assembly,Community Center,1460.0,15715.0,51.49783804108846,-3.186245571244898,Europe/London,Yes,,,,,,,Yes,Government,Public Assembly,Gas,1966.0,,2.0,,,,,,,C
+Lamb_health_Ken,Lamb,670.0,5.0,Healthcare,Creamatorium,1716.0,18471.0,51.49783804108846,-3.186245571244898,Europe/London,Yes,,,,,,,Yes,Government,"City, County, State",Gas,1966.0,,1.0,0.0,,,,,,G
+Lamb_public_Vania,Lamb,679.0,5.0,Public services,Library,4032.0,43400.0,51.49783804108846,-3.186245571244898,Europe/London,Yes,,,,,,,,Government,Public Assembly,Gas,1976.0,,3.0,100.0,,,,,,
+Lamb_assembly_Dorothy,Lamb,682.0,5.0,Entertainment/public assembly,Museum,5960.0,64153.0,51.49783804108846,-3.186245571244898,Europe/London,Yes,,,,,,,Yes,Government,Public Assembly,Gas,,,5.0,15.0,,,,,,D
+Lamb_assembly_Queen,Lamb,,5.0,Entertainment/public assembly,Park,522.0,5619.0,51.49783804108846,-3.186245571244898,Europe/London,Yes,,,,,,,,Government,Public Assembly,Gas,1976.0,,2.0,,,,,,,
+Lamb_education_Isabelle,Lamb,702.0,5.0,Education,Primary/Secondary Classroom,2253.0,24251.0,51.49783804108846,-3.186245571244898,Europe/London,Yes,,,,,,,Yes,Education,Primary/Secondary School,Gas,1966.0,,2.0,322.0,,,,,,C
+Lamb_education_Gabriel,Lamb,705.0,5.0,Education,Primary/Secondary Classroom,2193.0,23605.0,51.49783804108846,-3.186245571244898,Europe/London,Yes,,,,,,,Yes,Education,Primary/Secondary School,Gas,1976.0,,1.0,392.0,,,,,,D
+Lamb_education_Gabrielle,Lamb,706.0,5.0,Education,Primary/Secondary Classroom,2572.0,27685.0,51.49783804108846,-3.186245571244898,Europe/London,Yes,,,,,,,Yes,Education,Primary/Secondary School,Gas,1919.0,,2.0,414.0,,,,,,D
+Lamb_education_Daniel,Lamb,711.0,5.0,Education,Primary/Secondary Classroom,1432.0,15414.0,51.49783804108846,-3.186245571244898,Europe/London,Yes,,,,,,,Yes,Education,Primary/Secondary School,Gas,1976.0,,1.0,214.0,,,,,,D
+Lamb_education_Bert,Lamb,718.0,5.0,Education,Primary/Secondary Classroom,2403.0,25866.0,51.49783804108846,-3.186245571244898,Europe/London,Yes,,,,,,,Yes,Education,Primary/Secondary School,Gas,1919.0,,2.0,427.0,,,,,,C
+Lamb_education_Junior,Lamb,721.0,5.0,Education,Primary/Secondary Classroom,11285.0,121471.0,51.49783804108846,-3.186245571244898,Europe/London,Yes,,,,,,,Yes,Education,Primary/Secondary School,Gas,1966.0,,3.0,1140.0,,,,,,D
+Lamb_education_Hilary,Lamb,725.0,5.0,Education,Primary/Secondary Classroom,1281.0,13789.0,51.49783804108846,-3.186245571244898,Europe/London,Yes,,,,,,,Yes,Education,Primary/Secondary School,Gas,1919.0,,1.0,193.0,,,,,,
+Lamb_education_Robin,Lamb,736.0,5.0,Education,Primary/Secondary Classroom,8794.0,94658.0,51.49783804108846,-3.186245571244898,Europe/London,Yes,,,,,,,Yes,Education,Primary/Secondary School,Gas,1976.0,,3.0,856.0,,,,,,G
+Lamb_education_Philomena,Lamb,739.0,5.0,Education,Primary/Secondary Classroom,12732.0,137046.0,51.49783804108846,-3.186245571244898,Europe/London,Yes,,,,,,,Yes,Government,Primary/Secondary School,Gas,1966.0,,2.0,1104.0,,,,,,C
+Peacock_lodging_Francesca,Peacock,749.0,6.0,Lodging/residential,Dormitory,3338.6,35936.0,40.349999999999966,-74.69999999999995,US/Eastern,Yes,,,Yes,,,,,Education,College/University,,,,,,,,,,,
+Peacock_lodging_Chloe,Peacock,756.0,6.0,Lodging/residential,Dormitory,4120.4,44352.0,40.349999999999966,-74.69999999999995,US/Eastern,Yes,,,Yes,,,,,Education,College/University,,,,,,,,,,,
+Peacock_assembly_Russ,Peacock,765.0,6.0,Entertainment/public assembly,Swimming Pool,5440.6,58562.0,40.349999999999966,-74.69999999999995,US/Eastern,Yes,,Yes,Yes,,,,,Education,College/University,,,,,,,,,,,
+Peacock_office_Annie,Peacock,766.0,6.0,Office,Office,6021.8,64818.0,40.349999999999966,-74.69999999999995,US/Eastern,Yes,,,Yes,,,,,Education,College/University,,,,,,,,,,,
+Peacock_lodging_James,Peacock,771.0,6.0,Lodging/residential,Dormitory,7702.7,82911.0,40.349999999999966,-74.69999999999995,US/Eastern,Yes,,Yes,Yes,,,,,Education,College/University,,,,,,,,,,,
+Peacock_lodging_Wes,Peacock,777.0,6.0,Lodging/residential,Dormitory,9828.3,105791.0,40.349999999999966,-74.69999999999995,US/Eastern,Yes,,Yes,Yes,,,,,Education,College/University,,,,,,,,,,,
+Peacock_lodging_Jamaal,Peacock,787.0,6.0,Lodging/residential,Dormitory,25900.9,278795.0,40.349999999999966,-74.69999999999995,US/Eastern,Yes,,Yes,Yes,,,,,Education,College/University,,,,,,,,,,,
+Peacock_public_Kelvin,Peacock,788.0,6.0,Public services,Library,37324.1,401753.0,40.349999999999966,-74.69999999999995,US/Eastern,Yes,,Yes,Yes,,,,,Education,College/University,,,,,,,,,,,
+Moose_education_Lori,Moose,793.0,7.0,Education,College Classroom,14000.0,150695.0,45.4215,-75.6972,US/Eastern,Yes,Yes,Yes,,,,,,Education,College/University,,1964.0,,6.0,500.0,,,,,,
+Moose_education_Gladys,Moose,794.0,7.0,Education,College Classroom,67999.9,731945.0,45.4215,-75.6972,US/Eastern,Yes,Yes,Yes,,,,,,Education,College/University,,1969.0,,11.0,,,,,,,
+Moose_education_Maria,Moose,795.0,7.0,Education,College Classroom,35999.9,387500.0,45.4215,-75.6972,US/Eastern,Yes,Yes,Yes,,,,,,Education,College/University,,1960.0,,6.0,,,,,,,
+Moose_education_Marlon,Moose,796.0,7.0,Education,College Classroom,21000.0,226042.0,45.4215,-75.6972,US/Eastern,Yes,,Yes,Yes,,,,,Education,College/University,,1965.0,,2.0,,,,,,,
+Moose_education_Clark,Moose,797.0,7.0,Education,College Classroom,70999.9,764237.0,45.4215,-75.6972,US/Eastern,Yes,,Yes,Yes,,,,,Education,College/University,,1979.0,,13.0,2380.0,,,,,,
+Moose_education_Marina,Moose,800.0,7.0,Education,College Classroom,6000.0,64583.0,45.4215,-75.6972,US/Eastern,Yes,,Yes,Yes,,,,,Education,College/University,,1955.0,,2.0,80.0,,,,,,
+Moose_education_Abbie,Moose,801.0,7.0,Education,College Classroom,45000.0,484376.0,45.4215,-75.6972,US/Eastern,Yes,,Yes,Yes,,,,,Education,College/University,,1952.0,,5.0,1700.0,,,,,,
+Gator_office_Carrie,Gator,,8.0,Office,Office,24987.5,268963.0,,,US/Eastern,Yes,,,,,,,,,,,,,1.0,100.0,,,,,,
+Gator_public_Beulah,Gator,818.0,8.0,Public services,"Fire Station, Fire Stations",338.9,3648.0,,,US/Eastern,Yes,,,,,,,,,,,,,1.0,4.0,,,,,,
+Gator_public_Marcie,Gator,823.0,8.0,Public services,"Community Center, Community Centers",3275.1,35253.0,,,US/Eastern,Yes,,,,,,,,,,,,,1.0,100.0,,,,,,
+Gator_assembly_Marjorie,Gator,835.0,8.0,Entertainment/public assembly,Park,1599.8,17220.0,,,US/Eastern,Yes,,,,,,,,,,,,,1.0,100.0,,,,,,
+Gator_assembly_Blanca,Gator,854.0,8.0,Entertainment/public assembly,Sports Facility,8573.8,92288.0,,,US/Eastern,Yes,,,,,,,,,,,,,1.0,100.0,,,,,,
+Gator_other_Cassandra,Gator,862.0,8.0,Other,Other,2567.8,27640.0,,,US/Eastern,Yes,,,,,,,,,,,,,1.0,100.0,,,,,,
+Bull_education_Miquel,Bull,896.0,9.0,Education,College Classroom,22820.4,245637.0,30.26719999999989,-97.7430999999998,US/Central,Yes,,Yes,Yes,,,,,,,,,,,,,,,,,
+Bull_education_Miranda,Bull,901.0,9.0,Education,College Classroom,10008.4,107730.0,30.26719999999989,-97.7430999999998,US/Central,Yes,,Yes,Yes,,,,,,,,,,,,,,,,,
+Bull_assembly_Brandon,Bull,907.0,9.0,Entertainment/public assembly,Sports Stadium,4140.1,44564.0,30.26719999999989,-97.7430999999998,US/Central,Yes,,Yes,Yes,,,,,,,,,,,,,,,,,
+Bull_education_Pablo,Bull,916.0,9.0,Education,College Classroom,4810.3,51778.0,30.26719999999989,-97.7430999999998,US/Central,Yes,,Yes,Yes,,,,,,,,,,,,,,,,,
+Bull_education_Elva,Bull,918.0,9.0,Education,College Classroom,5631.9,60621.0,30.26719999999989,-97.7430999999998,US/Central,Yes,,Yes,Yes,,,,,,,,,,,,,,,,,
+Bull_education_Brandi,Bull,919.0,9.0,Education,College Classroom,2901.6,31233.0,30.26719999999989,-97.7430999999998,US/Central,Yes,,,,,,,,,,,,,,,,,,,,
+Bull_education_Magaret,Bull,920.0,9.0,Education,College Classroom,7954.6,85623.0,30.26719999999989,-97.7430999999998,US/Central,Yes,,Yes,Yes,,,,,,,,,,,,,,,,,
+Bull_assembly_Lance,Bull,921.0,9.0,Entertainment/public assembly,Gymnasium,24355.6,262162.0,30.26719999999989,-97.7430999999998,US/Central,Yes,,Yes,Yes,,,,,,,,,,,,,,,,,
+Bull_education_Geneva,Bull,923.0,9.0,Education,Auditorium,2321.8,24992.0,30.26719999999989,-97.7430999999998,US/Central,Yes,,Yes,,,,,,,,,,,,,,,,,,
+Bull_education_Nina,Bull,964.0,9.0,Education,College Laboratory,12131.0,130577.0,30.26719999999989,-97.7430999999998,US/Central,Yes,,Yes,Yes,,,,,,,,,,,,,,,,,
+Bull_education_Olive,Bull,991.0,9.0,Education,College Classroom,5370.8,57811.0,30.26719999999989,-97.7430999999998,US/Central,Yes,,Yes,Yes,,,,,,,,,,,,,,,,,
+Bull_education_Dottie,Bull,993.0,9.0,Education,College Laboratory,39822.6,428647.0,30.26719999999989,-97.7430999999998,US/Central,Yes,,Yes,Yes,,,,,,,,,,,,,,,,,
+Bull_education_Lenny,Bull,995.0,9.0,Education,College Classroom,4294.9,46230.0,30.26719999999989,-97.7430999999998,US/Central,Yes,,Yes,Yes,,,,,,,,,,,,,,,,,
+Bobcat_education_Coleman,Bobcat,999.0,10.0,Education,Academic,10551.9,113580.0,,,US/Mountain,Yes,,,,Yes,,Yes,,,,,,,2.0,0.0,,,,,,
+Bobcat_education_Alissa,Bobcat,1000.0,10.0,Education,Academic,11254.8,121146.0,,,US/Mountain,Yes,Yes,Yes,,Yes,,Yes,Yes,,,,,,2.0,0.0,,,,,,
+Bobcat_office_Nikita,Bobcat,1007.0,10.0,Office,Office,3895.7,41933.0,,,US/Mountain,Yes,,,,Yes,,,Yes,,,,,,2.0,0.0,,,,,,
+Bobcat_education_Marisha,Bobcat,1008.0,10.0,Education,Academic,6913.8,74420.0,,,US/Mountain,Yes,Yes,Yes,,Yes,,,,,,,,,2.0,0.0,,,,,,
+Bobcat_education_Toni,Bobcat,1009.0,10.0,Education,Academic,2033.8,21892.0,,,US/Mountain,Yes,Yes,Yes,,Yes,,,,,,,,,2.0,0.0,,,,,,
+Bobcat_office_Alma,Bobcat,1010.0,10.0,Office,Office,1060.9,11419.0,,,US/Mountain,Yes,,,,,,,,,,,,,1.0,0.0,,,,,,
+Bobcat_other_Timothy,Bobcat,1016.0,10.0,Other,Other,938.6,10103.0,,,US/Mountain,Yes,,,,Yes,,Yes,,,,,,,1.0,0.0,,,,,,
+Bobcat_assembly_Camilla,Bobcat,1019.0,10.0,Entertainment/public assembly,Sports Facility,3696.4,39788.0,,,US/Mountain,Yes,Yes,Yes,,Yes,,,,,,,,,5.0,0.0,,,,,,
+Bobcat_assembly_Billy,Bobcat,1021.0,10.0,Entertainment/public assembly,Sports Facility,19859.1,213762.0,,,US/Mountain,Yes,Yes,Yes,,Yes,,,,,,,,,2.0,0.0,,,,,,
+Crow_education_Marlin,Crow,1028.0,11.0,Education,Academic,7561.4,81390.0,45.3876,-75.696,US/Eastern,Yes,Yes,Yes,,,,,,Education,College/University,,,,,,,,,,,
+Crow_education_Keisha,Crow,1029.0,11.0,Education,Academic,14173.2,152559.0,45.3876,-75.696,US/Eastern,Yes,Yes,Yes,,,,,,Education,College/University,,,,,,,,,,,
+Crow_education_Kate,Crow,1030.0,11.0,Education,Academic,6320.2,68030.0,45.3876,-75.696,US/Eastern,Yes,Yes,Yes,,,,,,Education,College/University,,,,,,,,,,,
+Crow_education_Winston,Crow,1031.0,11.0,Education,Academic,8659.1,93206.0,45.3876,-75.696,US/Eastern,Yes,Yes,Yes,,,,,,Education,College/University,,,,,,,,,,,
+Crow_education_Omer,Crow,1032.0,11.0,Education,Academic,11857.4,127632.0,45.3876,-75.696,US/Eastern,Yes,Yes,Yes,,,,,,Education,College/University,,,,,,,,,,,
+Shrew_office_Katherine,Shrew,,,Office,Office,3410.0,36705.0,51.49984,-0.124663,Europe/London,Yes,,,,,,,,Government,Other Government Buildings,Gas,1902.0,,7.0,264.0,,,,,,E
+Shrew_office_Doris,Shrew,,,Office,Office,22568.9,242930.0,51.49984,-0.124663,Europe/London,Yes,,,,,,,Yes,Government,Other Government Buildings,Gas,,,11.0,410.0,,,,,,G
+Shrew_office_Lin,Shrew,,,Office,Office,13995.0,150641.0,51.49984,-0.124663,Europe/London,Yes,,,,,,,,Government,Other Government Buildings,Gas,1915.0,,10.0,818.0,,,,,,E
+Shrew_office_Kenneth,Shrew,,,Office,Office,1719.0,18503.0,51.49984,-0.124663,Europe/London,Yes,,,,,,,,Government,Other Government Buildings,Electricity,1937.0,,7.0,97.0,,,,,,F
+Shrew_office_Ila,Shrew,,,Office,Office,10905.0,117380.0,51.49984,-0.124663,Europe/London,Yes,,,,,,,,Government,Other Government Buildings,Gas,,,10.0,525.0,,,,,,E
+Shrew_office_Doug,Shrew,,,Office,Office,5630.0,60601.0,51.49984,-0.124663,Europe/London,Yes,,,,,,,Yes,Government,Other Government Buildings,Gas,1906.0,,10.0,283.0,,,,,,E
+Wolf_office_Nadia,Wolf,1042.0,12.0,Office,Office,2745.0,29547.0,53.34979999999997,6.2603,Europe/Dublin,Yes,,,,,,,,Education,College/University,,,,,,,,,,,
+Wolf_public_Norma,Wolf,1047.0,12.0,Public services,Library,23500.0,252952.0,53.34979999999997,6.2603,Europe/Dublin,Yes,,,,,,,,Education,College/University,,,,,,,,,,,
+Wolf_education_Cheryl,Wolf,1048.0,12.0,Education,College Classroom,25605.0,275610.0,53.34979999999997,6.2603,Europe/Dublin,Yes,,,,,,,,Education,College/University,,,,,,,,,,,C1
+Wolf_office_Emanuel,Wolf,1053.0,12.0,Office,Office,2005.0,21582.0,53.34979999999997,6.2603,Europe/Dublin,Yes,,,,,,,,Education,College/University,,,,,,,,,,,
+Wolf_assembly_Sallie,Wolf,1059.0,12.0,Entertainment/public assembly,Fitness Center,10794.0,116186.0,53.34979999999997,6.2603,Europe/Dublin,Yes,,,,Yes,,,Yes,Education,College/University,,,,,,,,,,,
+Wolf_education_Arnulfo,Wolf,1066.0,12.0,Education,College Classroom,5184.0,55800.0,53.34979999999997,6.2603,Europe/Dublin,Yes,,,,,,,,Education,College/University,,,,,,,,,,,
+Wolf_education_Bobby,Wolf,1068.0,12.0,Education,College Classroom,10494.0,112956.0,53.34979999999997,6.2603,Europe/Dublin,Yes,,,,Yes,,,Yes,Education,College/University,,,,,,,,,,,
+Hog_office_Bill,Hog,1086.0,13.0,Office,Office,13375.5,143973.0,44.97878184783975,-93.2553976421019,US/Central,Yes,,,Yes,,,,,,,,,,,,-,182.3,313.8,177.9,,
+Hog_office_Randi,Hog,1106.0,13.0,Office,Office,8556.3,92099.0,44.97878184783975,-93.2553976421019,US/Central,Yes,,,Yes,,,,,,,,,,,,83,47.4,98.5,46.4,,
+Hog_parking_Shannon,Hog,1108.0,13.0,Parking,Parking: Enclosed Garage,63138.2,679614.0,44.97878184783975,-93.2553976421019,US/Central,Yes,,,Yes,,,,,,,,,,,,-,-,-,-,,
+Hog_education_Wayne,Hog,1121.0,13.0,Education,College Laboratory,7964.8,85732.0,44.97878184783975,-93.2553976421019,US/Central,Yes,,Yes,Yes,,,,,,,,,,,,-,205.1,324,195.8,,
+Hog_education_Casandra,Hog,1130.0,13.0,Education,College Laboratory,26033.7,280225.0,44.97878184783975,-93.2553976421019,US/Central,Yes,,Yes,,,,,,,,,,,,,-,221.7,377.4,220.6,,
+Hog_education_Bruno,Hog,1135.0,13.0,Education,College Laboratory,13972.0,150393.0,44.97878184783975,-93.2553976421019,US/Central,Yes,,Yes,,,,,,,,,,,,,-,362.1,499.5,362.2,,
+Hog_office_Simon,Hog,1137.0,13.0,Office,Office,2550.4,27452.0,44.97878184783975,-93.2553976421019,US/Central,Yes,,Yes,Yes,,,,,,,,,,,,35,101.4,172.1,100.6,,
+Hog_public_Gerard,Hog,1146.0,13.0,Public services,Library,7725.3,83155.0,44.97878184783975,-93.2553976421019,US/Central,Yes,,Yes,,,,,,,,,,,,,-,55.4,91.5,55.4,,
+Hog_assembly_Colette,Hog,1147.0,13.0,Entertainment/public assembly,Ice Arena,21783.5,234476.0,44.97878184783975,-93.2553976421019,US/Central,Yes,,,Yes,,,,,,,,,,,,-,93.9,189.8,90.5,,
+Hog_office_Guadalupe,Hog,1162.0,13.0,Office,Office,6778.0,72958.0,44.97878184783975,-93.2553976421019,US/Central,Yes,,Yes,Yes,,,,,,,,,,,,-,54.7,91.9,53.9,,
+Hog_office_Betsy,Hog,1164.0,13.0,Office,Office,23175.3,249457.0,44.97878184783975,-93.2553976421019,US/Central,Yes,,Yes,Yes,,,,,,,,,,,,-,105.4,158.3,103.1,,
+Hog_office_Corey,Hog,1185.0,13.0,Office,Office,12033.9,129532.0,44.97878184783975,-93.2553976421019,US/Central,Yes,,Yes,Yes,,,,,,,,,,,,52,122.5,182.5,121.4,,
+Eagle_office_Henriette,Eagle,1224.0,14.0,Office,Office,2181.5,23481.0,,,US/Eastern,Yes,Yes,Yes,Yes,,,,,,,,,,,,,,,,,
+Eagle_office_Yadira,Eagle,1228.0,14.0,Office,Office,15101.3,162549.0,,,US/Eastern,Yes,Yes,Yes,,,,,,,,,,,,,,,,,,
+Eagle_office_Ryan,Eagle,1230.0,14.0,Office,Office,2092.5,22524.0,,,US/Eastern,Yes,Yes,Yes,,,,,,,,,,,,,,,,,,
+Eagle_public_Preston,Eagle,1235.0,14.0,Public services,Library,25861.3,278369.0,,,US/Eastern,Yes,Yes,Yes,,,,,,,,,,,,,,,,,,
+Eagle_office_Freida,Eagle,1248.0,14.0,Office,Office,7246.6,78002.0,,,US/Eastern,Yes,,Yes,Yes,,,,,,,,,,,,,,,,,
+Eagle_office_Donovan,Eagle,1260.0,14.0,Office,Office,8031.9,86455.0,,,US/Eastern,Yes,Yes,Yes,,,,,,,,,,,,,,,,,,
+Eagle_education_Norah,Eagle,1263.0,14.0,Education,Research,9089.4,97838.0,,,US/Eastern,Yes,,Yes,Yes,,,,,,,,,,,,,,,,,
+Eagle_education_Peter,Eagle,1284.0,14.0,Education,Research,41103.8,442438.0,,,US/Eastern,Yes,,Yes,Yes,,,,,,,,,,,,,,,,,
+Eagle_education_Raul,Eagle,1288.0,14.0,Education,Research,15255.2,164206.0,,,US/Eastern,Yes,,Yes,Yes,,,,,,,,,,,,,,,,,
+Eagle_education_Sherrill,Eagle,1289.0,14.0,Education,Research,18064.2,194441.0,,,US/Eastern,Yes,,Yes,Yes,,,,,,,,,,,,,,,,,
+Eagle_education_Roman,Eagle,1290.0,14.0,Education,Research,18621.7,200442.0,,,US/Eastern,Yes,,Yes,Yes,,,,,,,,,,,,,,,,,
+Eagle_lodging_Casey,Eagle,1307.0,14.0,Lodging/residential,Housing,6132.8,66013.0,,,US/Eastern,Yes,,Yes,Yes,,,,,,,,,,,,,,,,,
+Eagle_office_Sonya,Eagle,1323.0,14.0,Office,Office,8101.1,87200.0,,,US/Eastern,Yes,Yes,Yes,,,,,,,,,,,,,,,,,,
+Mouse_health_Estela,Mouse,,,Healthcare,Hospital,17193.0,185064.0,51.52193899999999,-0.120069,Europe/London,Yes,,,,,,,,Healthcare,Hospital,District Heating,1936.0,,10.0,,,,,,,F
+Mouse_health_Ileana,Mouse,,,Healthcare,Hospital,5399.0,58114.0,51.52193899999999,-0.120069,Europe/London,Yes,,,,,,,,Healthcare,Hospital,District Heating,1954.0,,6.0,,,,,,,F
+Mouse_lodging_Vicente,Mouse,,,Lodging/residential,Hotel,3489.0,37555.0,51.52193899999999,-0.120069,Europe/London,Yes,,,,,,,,Hospitality,Hotel,Gas Boilers,2006.0,,7.0,,,,,,,F

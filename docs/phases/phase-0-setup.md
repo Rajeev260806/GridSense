@@ -56,7 +56,7 @@ services:
 ```
 
 ### 2.4 Mock Dataset Generation
-To allow fast smoke tests without downloading 5 GB of raw BDG2 files, `tests/generate_mock_data.py` was executed, creating 17,544 rows per meter file in `data/raw/`:
+To allow fast smoke tests without waiting to download the ~365 MB real BDG2 files, `tests/generate_mock_data.py` was executed, creating 17,544 rows per meter file in `data/raw/`:
 - `electricity.csv`, `chilledwater.csv`, `steam.csv`, `hotwater.csv`
 - `gas.csv`, `water.csv`, `irrigation.csv`, `solar.csv`
 - `weather.csv`, `metadata.csv`

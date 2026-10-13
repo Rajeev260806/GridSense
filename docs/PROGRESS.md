@@ -45,7 +45,7 @@ This document tracks the live implementation status of the GridSense platform ac
 ---
 
 ### Phase 1: Architecture and Interface Contract (A + B)
-- [x] Define data subsets: dev slice (`site_1`, `building_1`, `building_2`), ML subset (150 buildings, seed 42). *(Done: 2026-10-12)*
+- [x] Define data subsets: dev slice (`site_1`, `building_1`, `building_2`), ML subset (150 buildings across 17 sites, seed 42 in `config/ml_subset_150_ids.txt`). *(Done: 2026-10-12)*
 - [x] Establish streaming producer defaults: 7-day replay window, 2-second tick interval, 1% fault rate, 2% anomaly rate. *(Done: 2026-10-12)*
 - [x] Specify Parquet data lake schemas in `CONTRACT.md`:
   - `clean_long`: `building_id`, `meter_type`, `ts`, `reading`, `unit`

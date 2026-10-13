@@ -76,7 +76,7 @@ You should see:
 - `harisekhon/hbase:2.1` listening on `localhost:9090` (Thrift), `16010` (Web UI), and `2181` (Zookeeper).
 
 ### Step 2.6: Generate Mock Data & Dev Slice
-Generate the synthetic datasets for local development (avoids downloading 5 GB of raw files):
+Generate the synthetic datasets for local development (avoids waiting for the ~365 MB real dataset download):
 ```powershell
 # Generate 8 raw meter CSVs in data/raw/
 .\.venv\Scripts\python.exe tests/generate_mock_data.py

@@ -2,7 +2,10 @@
 
 ## 1. Data Subsets & Defaults
 - **Dev Slice**: Site `site_1`, buildings `building_1` and `building_2`, first 3 months of 2016 electricity data.
-- **ML Subset**: 150 buildings from sites `site_1`, `site_2`, `site_3` (Fixed seed: 42).
+- **ML Subset**: 150 buildings audited for $\ge 95\%$ valid hourly readings in 2016 electricity ($\ge 8,345/8,784$ hours), balanced across 16 sites with a site cap of $\le 22$ buildings per site (Fox 17, Lamb 16, Bull 13, Eagle 13, Rat 12, Hog 12, Bobcat 9, Robin 8, Bear 8, Peacock 8, Moose 7, Wolf 7, Gator 6, Shrew 6, Crow 5, Mouse 3) stratified across real BDG2 space usage types with fixed seed `42` (persisted in `config/ml_subset_150_ids.txt` and `config/ml_subset_150_metadata.csv`):
+  - Space Usage Mix: Education (68, 45.3%), Office (28, 18.7%), Entertainment/Public Assembly (18, 12.0%), Lodging/Residential (15, 10.0%), Public Services (11, 7.3%), Healthcare (3, 2.0%), Parking (3, 2.0%), Other (3, 2.0%), Warehouse/Storage (1, 0.7%). Total = 150 buildings (100.0%).
+  - Meter Coverage: Electricity (150/150, 100%), Chilled Water (71/150, 47.3%), Steam (40/150, 26.7%), Hot Water (34/150, 22.7%), Gas (19/150, 12.7%), Water (10/150, 6.7%), Solar (3/150, 2.0%), Irrigation (0/150, 0.0% — all BDG2 irrigation meters reside at site Panther which had ~38% offline data in Jan–Apr 2016).
+  - Weather Relative Humidity Rule: BDG2 `weather.csv` provides `airTemperature` ($T$) and `dewTemperature` ($T_d$); relative humidity (`rel_humidity`) is derived using the standard Magnus psychrometric formula: $RH = 100 \times \frac{\exp((17.625 \cdot T_d)/(243.04 + T_d))}{\exp((17.625 \cdot T)/(243.04 + T))}$.
 - **Producer Defaults**:
   - Replay window: 7 days
   - Tick seconds: 2
