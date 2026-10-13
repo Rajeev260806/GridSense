@@ -5,6 +5,21 @@ The format is based on Keep a Changelog.
 
 ---
 
+## 2026-10-13, Complete Phase 3 Core Pipelines: Warehouse, SQL, RDD, and Streaming Q1-Q2
+- Type: feat | test | docs
+- Branch: dev
+- Phase: Phase 3 (Core Pipelines)
+- Owner: Both (Member A & Member B)
+- What changed:
+  - Member A: Built analytical aggregates in `src/aggregates.py` (`agg_building_daily`, `agg_site_hourly`, and `baseline_how` strictly 2016 only); built DuckDB warehouse in `src/duckdb_warehouse.py` (`data/warehouse.duckdb`) with views and dimension tables; implemented PySpark RDD pipeline in `src/rdd_pipeline.py` demonstrating all mandatory primitives (`textFile`, `filter`, `map`, `flatMap`, `reduceByKey`, `aggregateByKey`, `sortBy`, `takeOrdered`, `distinct`, `join`, `broadcast`, `accumulator`, `cache`, `toDebugString`); implemented 8 Spark SQL analyses in `src/spark_sql_analyses.py` with cross-verification in DuckDB.
+  - Member B: Built chronological 2017 lake replay producer in `src/producer_phase3.py` with seeded streaming fault injection; implemented PySpark Structured Streaming pipeline in `src/streaming_pipeline.py` running Query 1 (2h watermark deduplication, dead-letter routing to `data/cold/dead_letter`, cold storage to `data/cold/events`, HBase sync to `meter_daily`) and Query 2 (6h sliding window with 1h slide aggregated into HBase `site_window_metrics`).
+  - Verification: Automated checks V1–V4 in `tests/test_phase3_member_a.py` and checks V5–V7 in `tests/test_phase3_member_b.py` passing 100%.
+- Files:
+  - Added: `src/aggregates.py`, `src/duckdb_warehouse.py`, `src/rdd_pipeline.py`, `src/spark_sql_analyses.py`, `src/producer_phase3.py`, `src/streaming_pipeline.py`, `tests/test_phase3_member_a.py`, `tests/test_phase3_member_b.py`, `docs/phases/phase-3-core-pipelines.md`
+  - Modified: `GridSense_Phase_Plan.md`, `docs/PROGRESS.md`
+- How verified: Executed Member A tests `tests/test_phase3_member_a.py` (V1–V4 passed) and Member B tests `tests/test_phase3_member_b.py` (V5–V7 passed).
+- Commit: Pending User Approval
+
 ## 2026-10-12, Complete Phase 2 Batch ETL to Parquet Lake and Kafka-HBase Streaming Skeleton
 - Type: feat | test | docs
 - Branch: dev

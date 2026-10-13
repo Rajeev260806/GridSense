@@ -15,8 +15,8 @@ This document tracks the live implementation status of the GridSense platform ac
 | **P0** | Machine Setup and Smoke Tests | Both | **Done & Verified** | All 8 smoke tests pass on local machine |
 | **P1** | Architecture and Interface Contract | Both | **Done & Verified** | `CONTRACT.md` signed off & dev slice created |
 | **P2** | Parallel Build: Lake ETL & Streaming Skeleton | Member A, B | **Done & Verified** | Parquet lake written; 100 events reach HBase |
-| **P3** | Core Pipelines (Warehouse & Streaming Queries) | Member A, B | **Not Started (Next)** | Live window rows appear in HBase; SQL clean |
-| **P4** | Intelligence: ML Forecasting & Anomaly Engine | Member A, B | **Not Started** | Model metrics recorded; alerts trigger live |
+| **P3** | Core Pipelines (Warehouse & Streaming Queries) | Member A, B | **Done & Verified** | Live window rows appear in HBase; SQL clean |
+| **P4** | Intelligence: ML Forecasting & Anomaly Engine | Member A, B | **Not Started (Next)** | Model metrics recorded; alerts trigger live |
 | **P5** | Integration and Verification | Both | **Not Started** | Full replay completed & verification report signed |
 | **P6** | Dashboard Finishing, Report & Rehearsal | Both | **Not Started** | Dry run complete within presentation time |
 
@@ -82,3 +82,20 @@ This document tracks the live implementation status of the GridSense platform ac
 - [x] Create HBase tables (`meter_daily`, `site_window_metrics`, `alerts`) with defined column families.
 - [x] Build HappyBase writer utility functions (put, batch put, row key generator with reverse timestamps).
 - [x] Verify first 100 events pass producer → Kafka → Spark Streaming → HBase.
+
+---
+
+### Phase 3: Core Pipelines (Done & Verified: 2026-10-13)
+
+#### Member A (Data & Analytics)
+- [x] **E9 Precomputed Aggregates**: Generated `agg_building_daily` (11,696 rows), `agg_site_hourly` (140,352 rows), and `baseline_how` (2,688 rows, **strictly 2016 data only**, min `how`=0, max `how`=167).
+- [x] **E10 DuckDB Warehouse**: Configured `data/warehouse.duckdb` with views over clean lake Parquet tables, precomputed aggregates, and dimension tables (`dim_building`, `dim_site`).
+- [x] **PySpark RDD Pipeline**: Implemented and demonstrated all mandatory RDD primitives in `src/rdd_pipeline.py` (`textFile`, `filter`, `map`, `flatMap`, `reduceByKey`, `aggregateByKey`, `sortBy`, `takeOrdered`, `distinct`, `join`, `broadcast`, `accumulator`, `cache`, and `toDebugString` DAG lineage).
+- [x] **8 Spark SQL Analyses**: Built and executed business intelligence analytical queries in `src/spark_sql_analyses.py`; cross-verified Query 1 against DuckDB warehouse with 0.0 discrepancy (`10,531,368.48`).
+- [x] **Verification Checks V1–V4**: Automated verification suite in `tests/test_phase3_member_a.py` passing 100%.
+
+#### Member B (Streaming & Serving)
+- [x] **2017 Lake Replay Producer**: Implemented `src/producer_phase3.py` replaying chronological 2017 readings with seeded fault injection (corrupt JSON, negative readings, missing timestamps, nulls, and duplicate events).
+- [x] **Structured Streaming Query 1 (Q1)**: Ingested Kafka topic `energy_readings` with 2h watermark and deduplication on `event_id`, routing dead-letter invalid events to `data/cold/dead_letter/`, cold storage events to `data/cold/events/`, and updates to HBase `meter_daily`.
+- [x] **Structured Streaming Query 2 (Q2)**: Aggregated 6-hour sliding windows (1-hour slide) grouped by `site_id` and `meter_type`, sinking metrics (`w:avg`, `w:max`, `w:sum`, `w:count`, `w:window_end`) to HBase table `site_window_metrics`.
+- [x] **Verification Checks V5–V7**: Automated verification suite in `tests/test_phase3_member_b.py` passing 100% (segregation verified, HBase cell values matching cold Parquet storage, and sliding window records stored in HBase).

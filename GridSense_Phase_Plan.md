@@ -98,18 +98,18 @@ How to use this file: work one phase at a time. Tick the boxes, and do not start
 ## P3: Core Pipelines
 
 ### Member A: Warehouse, SQL, RDD
-- [ ] E9 Aggregates: `agg_building_daily`, `agg_site_hourly`, `baseline_how` (2016 only)
-- [ ] E10 Load DuckDB: views over Parquet, `dim_building`, `dim_site`, aggregate tables, `quality_report`
-- [ ] **RDD notebook** (§13.1): textFile, filter, map, flatMap, reduceByKey, aggregateByKey, sortBy/takeOrdered, distinct, join, broadcast, accumulator, cache, `toDebugString`, Spark UI DAG
-- [ ] **8 Spark SQL analyses** (§13.2); rerun #1 in DuckDB and confirm match
-- [ ] Verification checks V1–V4 (script them)
+- [x] E9 Aggregates: `agg_building_daily`, `agg_site_hourly`, `baseline_how` (2016 only)
+- [x] E10 Load DuckDB: views over Parquet, `dim_building`, `dim_site`, aggregate tables, `quality_report`
+- [x] **RDD notebook** (§13.1): textFile, filter, map, flatMap, reduceByKey, aggregateByKey, sortBy/takeOrdered, distinct, join, broadcast, accumulator, cache, `toDebugString`, Spark UI DAG
+- [x] **8 Spark SQL analyses** (§13.2); rerun #1 in DuckDB and confirm match
+- [x] Verification checks V1–V4 (script them)
 
 ### Member B: Streaming Q1 and Q2
-- [ ] Switch producer to read the real lake (electricity, 2017, chronological)
-- [ ] Add fault injection (corrupt JSON, null, negative, unknown meter, missing building, duplicates), seeded
-- [ ] **Q1:** parse with explicit schema, split valid/invalid, `dropDuplicates(event_id)` with watermark (2 h) → cold storage (`data/cold/events/`), dead-letter folder, HBase `meter_daily`
-- [ ] **Q2:** 6 h window / 1 h slide by `site_id, meter_type`; avg, max, sum, count; output mode `update` → HBase `site_window_metrics`
-- [ ] Own checkpoint folder per query; `maxOffsetsPerTrigger`, `trigger(processingTime="5 seconds")`
+- [x] Switch producer to read the real lake (electricity, 2017, chronological)
+- [x] Add fault injection (corrupt JSON, null, negative, unknown meter, missing building, duplicates), seeded
+- [x] **Q1:** parse with explicit schema, split valid/invalid, `dropDuplicates(event_id)` with watermark (2 h) → cold storage (`data/cold/events/`), dead-letter folder, HBase `meter_daily`
+- [x] **Q2:** 6 h window / 1 h slide by `site_id, meter_type`; avg, max, sum, count; output mode `update` → HBase `site_window_metrics`
+- [x] Own checkpoint folder per query; `maxOffsetsPerTrigger`, `trigger(processingTime="5 seconds")`
 
 **Done when:** live window rows appear in HBase during a replay; SQL notebooks and RDD notebook run clean.
 
