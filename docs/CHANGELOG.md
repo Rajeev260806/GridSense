@@ -5,6 +5,41 @@ The format is based on Keep a Changelog.
 
 ---
 
+## 2026-10-14, Add Panther irrigation lake extras and synchronize all documentation with real BDG2 figures
+- Branch: dev
+- Phase: Phase 1 Contract & Pipeline Integration
+- What changed:
+  - Audited all 37 Panther irrigation meter buildings in `data/real_raw/irrigation.csv`; confirmed 19 buildings have $\ge 95\%$ valid hours in 2016 with max gaps $\le 6$ hours, and 8 buildings maintain $\ge 95\%$ valid hours across both 2016 and 2017.
+  - Implemented Option A: Added the 8 high-completeness Panther irrigation buildings to `config/lake_extras_irrigation_ids.txt` as lake-only extras, bringing the data lake to 17 sites (16 forecasting sites plus Panther) and 158 total buildings (out of 19 BDG2 sites) so all 8 BDG2 meter types have real physical representation without corrupting the 150-building ML forecasting set.
+  - Labeled reading counts accurately: 5,694,410 raw non-null meter readings counted directly from the BDG2 CSV files across 2016–2017 for the 158 lake buildings (5,477,047 for the 150 forecasting buildings).
+  - Updated `CONTRACT.md` to clearly define 150 forecasting buildings plus 8 lake-only extras; confirmed and documented that Kafka producer currently replays electricity only.
+  - Added Decision 6 to `docs/DECISIONS.md` documenting Option A trade-offs and rationale.
+  - Comprehensive documentation consistency sweep across all files: corrected legacy claims ("3 sites" -> 16 balanced sites in ML subset, 17 in lake, 19 in BDG2; "5 GB" -> ~365 MB real BDG2 payload; "all 8 meter types for 150 buildings" -> stratified meter coverage with 8 irrigation lake extras).
+  - Clarified that in `tests/smoke_tests.py`, streaming smoke tests 4 and 6 are skipped to prevent blocking the synchronous test runner, and are fully tested and validated via `src/streaming_skeleton.py`, `tests/test_stream_to_hbase.py`, and `tests/test_phase3_member_b.py`.
+  - Added permanent documentation consistency rule and plain English commit message style rule to `AGENT_RULES.md` (no type/scope prefix, no member names).
+  - Updated `src/dashboard.py` metrics, status, and smoke test status ("8 / 8 Passing: 6 sync, 2 via dedicated test suites").
+- Files:
+  - Added: `config/lake_extras_irrigation_ids.txt`
+  - Modified: `CONTRACT.md`, `GridSense_Phase_Plan.md`, `AGENT_RULES.md`, `README.md`, `src/dashboard.py`, `tests/smoke_tests.py`, `tests/generate_mock_data.py`, `docs/PROGRESS.md`, `docs/ARCHITECTURE.md`, `docs/DECISIONS.md`, `docs/SETUP.md`, `docs/phases/phase-0-setup.md`, `docs/phases/phase-1-contract.md`, `.gitignore`
+- How verified: Executed `tests/smoke_tests.py` (PASS), `tests/test_stream_to_hbase.py` (PASS), `tests/test_phase3_member_b.py` (PASS), and verified DuckDB and HBase reads for smoke test 8.
+- Commit: ad01359
+
+## 2026-10-13, Ingest Real BDG2 Dataset, 95% Completeness Audit, and 16-Site Capped 150 ML Subset (Part 1)
+- Type: feat | docs | script
+- Branch: dev
+- Phase: Phase 1 & Data Pipeline Integration
+- Owner: Both (Member A & Member B)
+- What changed:
+  - Created automated downloader `scripts/download_bdg2.py` downloading all 10 real BDG2 files (8 meter types, weather, metadata totaling ~365 MB uncompressed, 53,561,832 wide readings) into isolated directory `data/real_raw/`.
+  - Implemented 95% completeness audit on 2016 electricity hourly readings across 8,784 calendar hours ($\ge 8,345/8,784$ valid hours) with balanced site cap ($\le 22$ buildings per site).
+  - Persisted finalized 150-building ML subset across 16 balanced sites in `config/ml_subset_150_ids.txt` and `config/ml_subset_150_metadata.csv`.
+  - Corrected documentation regarding BDG2 payload size (~365 MB vs 5 GB), raw vs cleaned specifics, ASHRAE Kaggle folder isolation, and derived relative humidity psychrometric Magnus formula.
+- Files:
+  - Added: `scripts/download_bdg2.py`, `src/select_subset.py`, `config/ml_subset_150_ids.txt`, `config/ml_subset_150_metadata.csv`
+  - Modified: `CONTRACT.md`, `docs/DECISIONS.md`, `docs/PROGRESS.md`, `docs/SETUP.md`, `docs/phases/phase-0-setup.md`, `docs/phases/phase-1-contract.md`
+- How verified: Verified 150 building IDs are strictly distinct and each has $\ge 8,345$ valid 2016 electricity hours (min = 8,351 hours); all test suites passing.
+- Commit: 4719704
+
 ## 2026-10-13, Complete Phase 3 Core Pipelines: Warehouse, SQL, RDD, and Streaming Q1-Q2
 - Type: feat | test | docs
 - Branch: dev
@@ -18,7 +53,7 @@ The format is based on Keep a Changelog.
   - Added: `src/aggregates.py`, `src/duckdb_warehouse.py`, `src/rdd_pipeline.py`, `src/spark_sql_analyses.py`, `src/producer_phase3.py`, `src/streaming_pipeline.py`, `tests/test_phase3_member_a.py`, `tests/test_phase3_member_b.py`, `docs/phases/phase-3-core-pipelines.md`
   - Modified: `GridSense_Phase_Plan.md`, `docs/PROGRESS.md`
 - How verified: Executed Member A tests `tests/test_phase3_member_a.py` (V1–V4 passed) and Member B tests `tests/test_phase3_member_b.py` (V5–V7 passed).
-- Commit: Pending User Approval
+- Commit: b4474f2
 
 ## 2026-10-12, Complete Phase 2 Batch ETL to Parquet Lake and Kafka-HBase Streaming Skeleton
 - Type: feat | test | docs

@@ -4,12 +4,15 @@ Real-time building energy monitoring, forecasting, and anomaly analytics platfor
 
 ---
 
-## Architecture Overview
+## Architecture & Scope Overview
 
-GridSense combines a real-time streaming pipeline and an analytical lakehouse:
-- **Streaming Pipeline**: Apache Kafka (topic `energy_readings`) → Apache Spark Structured Streaming (windowing, deduplication, anomaly detection) → Apache HBase (fast NoSQL storage).
+GridSense combines a real-time streaming pipeline and an analytical lakehouse built on the Building Data Genome 2 (BDG2) dataset:
+- **Dataset Scope**: BDG2 contains 1,636 buildings across **19 sites** and 8 meter types (~365 MB uncompressed).
+- **Forecasting Set**: Exactly 150 buildings audited for $\ge 95\%$ valid hourly readings in 2016 electricity ($\ge 8,345/8,784$ hrs) across **16 sites** (cap $\le 22$).
+- **Data Lake (with Option A Extras)**: **17 sites** (16 forecasting sites plus Panther) and **158 total buildings** (including 8 Panther irrigation extras with $\ge 95\%$ completeness in 2016 and 2017), yielding 5,694,410 raw non-null meter readings counted directly from BDG2 CSV files.
+- **Streaming Pipeline**: Apache Kafka (topic `energy_readings`) → Apache Spark Structured Streaming (windowing, deduplication, anomaly detection) → Apache HBase (fast NoSQL storage). Replay producer currently streams `electricity` only.
 - **Analytical Lakehouse**: PySpark Batch ETL → Partitioned Parquet Lake (`data/lake/`) → DuckDB (in-process SQL analytics) → Spark ML (energy demand forecasting).
-- **Operations Dashboard**: Streamlit Mission Control UI visualizing live alerts and analytical trends.
+- **Operations Dashboard**: Streamlit Mission Control UI visualizing live alerts, streaming metrics, and analytical trends.
 
 ---
 

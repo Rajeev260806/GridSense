@@ -51,3 +51,13 @@ This document records the architectural, technical, and algorithmic decisions ma
 - **Trade-offs**:
   - *Pros*: Instant smoke tests and reproducible local integration without multi-gigabyte downloads.
   - *Cons*: Statistical distributions are random; full ML evaluation will require the real dataset in later phases.
+
+---
+
+## Decision 6: Irrigation Meter Support via Option A (Lake-Only Extras)
+- **Date**: 2026-10-14
+- **Context**: In BDG2 (1,636 buildings across 19 sites), all 37 irrigation meters reside exclusively at site `Panther`. Panther electricity loggers were offline from January through April 2016, so Panther buildings fail the strict $\ge 95\%$ completeness check on 2016 electricity. However, Panther irrigation meters were active and continuous throughout 2016 (19 buildings have $\ge 95\%$ valid irrigation hours with maximum gaps $\le 8$ hours, and 8 buildings maintain $\ge 95\%$ in both 2016 and 2017 with max gap $\le 6$ hours in 2016).
+- **Decision**: Adopt **Option A**: keep the 150-building ML forecasting set strictly compliant with the $\ge 95\%$ electricity completeness rule across 16 sites, while including the 8 top Panther irrigation buildings (`config/lake_extras_irrigation_ids.txt`) as lake-only extras in Parquet lake partitions (`clean_long`) and DuckDB warehouse views. This brings the data lake to 17 sites (16 forecasting sites plus Panther; Cockatoo and Swan excluded) and 158 total lake buildings, yielding 5,694,410 raw non-null meter readings counted directly from the BDG2 CSV files (5,477,047 for forecasting buildings + 136,941 irrigation + secondary meters for the 8 extras). Kafka producer currently streams electricity only; irrigation remains in batch storage.
+- **Trade-offs**:
+  - *Pros*: Physical lake tables cover all 8 BDG2 meter types (satisfying multi-meter schema validation and warehouse queries) without corrupting or relaxing the time-series continuity requirements of the 150-building ML forecasting models.
+  - *Cons*: Total buildings in the lake (158) exceeds the 150 forecasting building set; forecasting tables and baseline pipelines explicitly filter to the 150-building subset.

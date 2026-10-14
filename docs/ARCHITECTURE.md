@@ -61,6 +61,13 @@ GridSense combines two core pipelines to handle building energy analytics:
 
 Detailed interface definitions are maintained in [CONTRACT.md](file:///d:/GridSense/CONTRACT.md).
 
+### 3.0 Dataset Scope & Subsets
+- **Full BDG2 Dataset**: 1,636 buildings across **19 sites** (`Bear`, `Bobcat`, `Bull`, `Cockatoo`, `Crow`, `Eagle`, `Fox`, `Gator`, `Hog`, `Lamb`, `Moose`, `Mouse`, `Panther`, `Peacock`, `Rat`, `Robin`, `Shrew`, `Swan`, `Wolf`), 8 meter types, 10 files (~364.98 MB uncompressed in `data/real_raw/`, totaling 53,561,832 wide meter cell slots and 331,166 weather rows).
+- **ML Forecasting Set (150 Buildings)**: Exactly 150 buildings audited for $\ge 95\%$ valid hourly readings in 2016 electricity ($\ge 8,345/8,784$ hours), balanced across **16 sites** (Fox 17, Lamb 16, Bull 13, Eagle 13, Rat 12, Hog 12, Bobcat 9, Robin 8, Bear 8, Peacock 8, Moose 7, Wolf 7, Gator 6, Shrew 6, Crow 5, Mouse 3 with site cap $\le 22$), stratified across real BDG2 space usage types with fixed seed `42` (`config/ml_subset_150_ids.txt`). Yields 5,477,047 raw non-null meter readings counted directly from BDG2 CSV files across 2016–2017.
+- **Lake-Only Extras (Option A — 8 Buildings)**: 8 Panther irrigation buildings (`Panther_lodging_Juliet`, `Panther_lodging_Drew`, `Panther_lodging_Arlene`, `Panther_lodging_Janice`, `Panther_lodging_Paulette`, `Panther_office_Antonette`, `Panther_lodging_Ricky`, `Panther_education_Richard`) with $\ge 95\%$ valid irrigation hours and max gaps $\le 6$ hours in 2016 (`config/lake_extras_irrigation_ids.txt`). Kept out of the ML forecasting set, but included in Parquet lake partitions and DuckDB warehouse views so all 8 meter types have real physical representation. This brings the data lake to **17 sites** (16 forecasting sites plus Panther; `Cockatoo` and `Swan` excluded due to missing/incomplete 2016 data) and **158 total buildings** (yielding 5,694,410 raw non-null meter readings counted directly from BDG2 CSV files across 2016–2017).
+- **Development Slice**: 2 buildings (`building_1`, `building_2`), first 3 months of 2016 electricity data (`data/dev/tiny_slice.parquet`).
+- **Streaming Producer Scope**: Replay producer currently streams `electricity` only (`meter_type='electricity'`). Irrigation readings reside in the batch lake layer.
+
 ### 3.1 Data Lakehouse (`data/lake/`)
 - **`clean_long`**: Core meter observation table unpivoted from raw wide matrices.
   - Columns: `building_id` (string), `meter_type` (string), `ts` (timestamp), `reading` (double), `unit` (string).

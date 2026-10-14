@@ -110,6 +110,7 @@ For every commit, follow these steps:
 
 ### Documentation updated
 - <which docs files were updated and how>
+- Docs consistency: <list of all documentation files checked and confirmed consistent with the code and plan>
 
 ### How it was verified
 - <tests/commands run and their results>
@@ -118,12 +119,18 @@ For every commit, follow these steps:
 - <anything incomplete, risky or to follow up on (or "none")>
 
 ### Suggested commit message
-<type>(<scope>): <short summary in imperative mood, max 72 chars>
+<Plain English sentence summarizing the change in imperative mood, max 72 chars. No type or scope prefix like feat(...), and no Member A or B names>
 
-<optional body: what and why, in a few lines>
+<optional body: what and why, in plain English bullet points>
 
 ### Do you approve this commit? (yes / change message / change work)
 ```
+
+**Permanent Rule — Complete Documentation Consistency Across Changes:**
+Whenever a change to the plan, architecture, or subset is decided, update **every** related document in the same commit, fully and up to date: `CONTRACT.md` (ask user first), `GridSense_Phase_Plan.md`, `docs/PROGRESS.md`, `docs/CHANGELOG.md`, `docs/ARCHITECTURE.md`, `docs/DECISIONS.md`, the phase files (`docs/phases/*`), `README.md`, and any dashboard text or test that quotes old values. Search all files for old values before committing. Add a "Docs consistency" line to every "Ready to commit" report listing the docs checked.
+
+**Commit Message Style Rule:**
+Commit messages must be written as clear, plain English sentences without conventional commit prefixes (do not use `feat(...)`, `fix(...)`, `docs(...)`, etc.) and must never mention Member A or Member B names. Use an imperative first line (e.g. "Add Panther irrigation lake extras and synchronize all documentation with real BDG2 figures") followed by plain English bullet points explaining what was changed and why.
 
 
 
@@ -191,7 +198,7 @@ If a remote exists (for example GitHub), push `dev` after each approved commit o
 2. **Follow the contract.** All code must match `CONTRACT.md` (lake schemas, Kafka event format, HBase tables and row keys). If you think the contract is wrong, ask me.
 3. **Follow the phase plan.** Work on the current phase only. Do not jump ahead without asking.
 4. **Small, working steps.** Build in small units, test each, and then document and commit.
-5. **Use the mock and dev data for development** (`data/dev/tiny_slice.parquet`, mock files). Do not download or process the 5 GB dataset unless I ask.
+5. **Use the mock and dev data for development** (`data/dev/tiny_slice.parquet`, mock files). Keep real BDG2 processing isolated in `data/real_raw/` and `data/real_lake/`, and do not run full real-data jobs unless I ask.
 6. **Windows-aware.** Use Windows-compatible paths and commands (PowerShell). Make sure `JAVA_HOME` and `HADOOP_HOME` are set before running Spark.
 7. **Do not change pinned versions** or install new libraries without telling me. If a new library is required, tell me why, add it to `requirements.txt`, and document it.
 8. **Be honest.** If something fails, is untested or is uncertain, say so. Never claim something works unless you ran it.

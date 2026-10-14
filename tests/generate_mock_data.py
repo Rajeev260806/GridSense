@@ -4,7 +4,7 @@ import pandas as pd
 import numpy as np
 
 def generate_mock_bdg2_data():
-    """Generates mock BDG2 data for smoke tests so we don't have to download 5GBs."""
+    """Generates mock BDG2 data for smoke tests so we don't have to download the ~365 MB real dataset."""
     print("Generating mock BDG2 dataset in data/raw...")
     os.makedirs("data/raw", exist_ok=True)
     

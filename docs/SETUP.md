@@ -96,8 +96,11 @@ Expected output:
 Test 1: Clone BDG2, list files -> SUCCESS Pass
 Test 2: Spark reads one wide meter CSV -> SUCCESS Pass (Row count = 17,544)
 Test 3: Kafka produce/consume 10 msgs -> SUCCESS Pass
+Test 4: Spark readStream (SKIPPED in sync runner; covered in src/streaming_skeleton.py)
 Test 5: HBase standalone + Thrift -> SUCCESS Pass
+Test 6: foreachBatch writes 100 rows to HBase (SKIPPED in sync runner; covered in tests/test_stream_to_hbase.py & tests/test_phase3_member_b.py)
 Test 7: DuckDB reads Parquet -> SUCCESS Pass
+Test 8: Streamlit page -> Run streamlit run tests/app.py
 ```
 
 ### Step 2.8: Launch Mission Control Dashboard

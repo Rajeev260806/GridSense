@@ -10,14 +10,17 @@
 ## 1. Data Subsets & Producer Defaults
 
 ### 1.1 Development and Machine Learning Subsets
-- **Dev Slice**: Site `site_1`, buildings `building_1` and `building_2`, covering the first 3 months of 2016 electricity data. Used by Member B in Phase 2 for streaming skeleton testing.
-- **ML Subset**: 150 buildings audited for $\ge 95\%$ valid hourly readings in 2016 electricity ($\ge 8,345/8,784$ hours), balanced across 16 sites with a site cap of $\le 22$ buildings per site (persisted in `config/ml_subset_150_ids.txt` and `config/ml_subset_150_metadata.csv`), with derived relative humidity from weather `airTemperature` and `dewTemperature` via the Magnus formula.
+- **Dataset Scope**: Full BDG2 dataset contains 1,636 buildings across **19 sites**.
+- **Dev Slice**: Site `site_1`, buildings `building_1` and `building_2`, covering the first 3 months of 2016 electricity data.
+- **ML Subset (Forecasting Set)**: 150 buildings audited for $\ge 95\%$ valid hourly readings in 2016 electricity ($\ge 8,345/8,784$ hours), balanced across **16 sites** with a site cap of $\le 22$ buildings per site (persisted in `config/ml_subset_150_ids.txt` and `config/ml_subset_150_metadata.csv`), yielding 5,477,047 raw non-null meter readings in BDG2 CSV files across 2016–2017.
+- **Lake-Only Extras (Irrigation Option A)**: 8 Panther irrigation buildings (`config/lake_extras_irrigation_ids.txt`) with $\ge 95\%$ completeness in 2016 and 2017 included in Parquet lake partitions and DuckDB warehouse views as lake-only extras, bringing the data lake to **17 sites** (16 forecasting sites plus Panther; `Cockatoo` and `Swan` excluded due to incomplete 2016 data) and **158 total buildings** (yielding 5,694,410 raw non-null meter readings counted directly from BDG2 CSV files). Kept segregated out of the 150-building ML forecasting set while ensuring all 8 BDG2 meter types exist physically in the lake.
 
 ### 1.2 Streaming Producer Defaults
 - **Replay Window**: 7 days of historical readings replayed sequentially.
 - **Tick Interval**: 2 seconds per batch interval.
 - **Fault Injection Rate**: 1% (corrupt JSON, missing fields, out-of-order timestamps).
 - **Anomaly Injection Rate**: 2% (consumption spikes multiplied by 3x to 6x, or unexpected zero drops).
+- **Meter Replay Scope**: Producer currently streams `electricity` only (`meter_type='electricity'`). Irrigation remains in lake/warehouse batch storage.
 
 ---
 

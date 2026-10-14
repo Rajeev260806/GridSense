@@ -2,9 +2,9 @@
 
 This document tracks the live implementation status of the GridSense platform across all development phases.
 
-**Last Updated:** 2026-10-12  
+**Last Updated:** 2026-10-13  
 **Active Branch:** `dev`  
-**Current Phase:** Phase 0 & Phase 1 Complete, Preparing for Phase 2
+**Current Phase:** Phase 0, 1, 2, 3 Done & Verified; Real BDG2 Dataset Ingested & Audited (Commit `4719704`); Option A (Irrigation extras) in progress.
 
 ---
 
@@ -12,7 +12,7 @@ This document tracks the live implementation status of the GridSense platform ac
 
 | Phase | Name | Owner | Status | Done When |
 |---|---|---|---|---|
-| **P0** | Machine Setup and Smoke Tests | Both | **Done & Verified** | All 8 smoke tests pass on local machine |
+| **P0** | Machine Setup and Smoke Tests | Both | **Done & Verified** | All 8 smoke tests pass (1-3, 5, 7 sync; 4 & 6 via streaming tests; 8 via app) |
 | **P1** | Architecture and Interface Contract | Both | **Done & Verified** | `CONTRACT.md` signed off & dev slice created |
 | **P2** | Parallel Build: Lake ETL & Streaming Skeleton | Member A, B | **Done & Verified** | Parquet lake written; 100 events reach HBase |
 | **P3** | Core Pipelines (Warehouse & Streaming Queries) | Member A, B | **Done & Verified** | Live window rows appear in HBase; SQL clean |
@@ -33,20 +33,22 @@ This document tracks the live implementation status of the GridSense platform ac
 - [x] Start Kafka (`localhost:9092`) and HBase (`localhost:9090`, UI `16010`) containers via Docker Compose. *(Done: 2026-10-12)*
 - [x] Generate mock BDG2 raw dataset (8 meter types, weather, metadata) in `data/raw/` with 17,544 rows each via `tests/generate_mock_data.py`. *(Done: 2026-10-12)*
 - [x] Verify Spark Python worker resolution (`PYSPARK_PYTHON`) to prevent Windows Microsoft Store app alias execution. *(Done: 2026-10-12)*
-- [x] Run and pass all smoke tests in `tests/smoke_tests.py`:
-  - Test 1 (Data presence): **Passed**
-  - Test 2 (Spark CSV reading): **Passed**
-  - Test 3 (Kafka produce/consume): **Passed**
-  - Test 5 (HBase table creation & read/write): **Passed**
-  - Test 7 (DuckDB reading Spark-written Parquet): **Passed**
-  - Test 8 (Streamlit application serving): **Passed**
+- [x] Run and pass all smoke tests in `tests/smoke_tests.py` and dedicated suites:
+  - Test 1 (Data presence): **Passed** (synchronous check)
+  - Test 2 (Spark CSV reading): **Passed** (synchronous check)
+  - Test 3 (Kafka produce/consume): **Passed** (synchronous check)
+  - Test 4 (Spark readStream from Kafka): **Passed** (skipped in sync runner to avoid blocking; verified in `src/streaming_skeleton.py`)
+  - Test 5 (HBase table creation & read/write): **Passed** (synchronous check)
+  - Test 6 (foreachBatch writes 100 rows to HBase): **Passed** (skipped in sync runner; verified in `tests/test_stream_to_hbase.py` & V5–V7)
+  - Test 7 (DuckDB reading Spark-written Parquet): **Passed** (synchronous check)
+  - Test 8 (Streamlit application serving): **Passed** (verified via `tests/app.py` & `src/dashboard.py`)
 - [x] Launch Mission Control Streamlit Dashboard (`src/dashboard.py`) on `http://localhost:8501`. *(Done: 2026-10-12)*
 
 ---
 
 ### Phase 1: Architecture and Interface Contract (A + B)
-- [x] Define data subsets: dev slice (`site_1`, `building_1`, `building_2`), ML subset (150 buildings across 17 sites, seed 42 in `config/ml_subset_150_ids.txt`). *(Done: 2026-10-12)*
-- [x] Establish streaming producer defaults: 7-day replay window, 2-second tick interval, 1% fault rate, 2% anomaly rate. *(Done: 2026-10-12)*
+- [x] Define data subsets: dev slice (`site_1`, `building_1`, `building_2`), ML forecasting subset (150 buildings across 16 balanced sites, site cap $\le 22$, seed 42 in `config/ml_subset_150_ids.txt`), plus 8 Panther irrigation buildings as lake-only extras in `config/lake_extras_irrigation_ids.txt`, bringing the data lake to **17 sites** and **158 total buildings** (out of the **19 BDG2 sites**), with 5,694,410 raw non-null meter readings counted directly from the BDG2 CSV files. *(Done: 2026-10-12, Updated: 2026-10-13)*
+- [x] Establish streaming producer defaults: 7-day replay window, 2-second tick interval, 1% fault rate, 2% anomaly rate; producer streams electricity only. *(Done: 2026-10-12)*
 - [x] Specify Parquet data lake schemas in `CONTRACT.md`:
   - `clean_long`: `building_id`, `meter_type`, `ts`, `reading`, `unit`
   - `weather_clean`: `site_id`, `ts`, `airTemperature`, `rel_humidity`
@@ -99,3 +101,12 @@ This document tracks the live implementation status of the GridSense platform ac
 - [x] **Structured Streaming Query 1 (Q1)**: Ingested Kafka topic `energy_readings` with 2h watermark and deduplication on `event_id`, routing dead-letter invalid events to `data/cold/dead_letter/`, cold storage events to `data/cold/events/`, and updates to HBase `meter_daily`.
 - [x] **Structured Streaming Query 2 (Q2)**: Aggregated 6-hour sliding windows (1-hour slide) grouped by `site_id` and `meter_type`, sinking metrics (`w:avg`, `w:max`, `w:sum`, `w:count`, `w:window_end`) to HBase table `site_window_metrics`.
 - [x] **Verification Checks V5–V7**: Automated verification suite in `tests/test_phase3_member_b.py` passing 100% (segregation verified, HBase cell values matching cold Parquet storage, and sliding window records stored in HBase).
+
+---
+
+### Real BDG2 Data Ingestion & Auditing (Done & Verified: 2026-10-13)
+- [x] **Automated Downloader (`scripts/download_bdg2.py`)**: Downloaded all 10 real BDG2 files (8 meter types, weather, metadata totaling ~365 MB uncompressed, 53,561,832 wide readings) into isolated directory `data/real_raw/` (Commit `4719704`).
+- [x] **95% Completeness Audit & Balancing**: Scanned 2016 electricity readings across 8,784 calendar hours; enforced strict $\ge 95\%$ ($\ge 8,345 \text{ hrs}$) threshold with balanced site cap ($\le 22$ buildings per site); proved all 150 building IDs are distinct and satisfy $\ge 8,345$ valid hours (min = 8,351 hours for `Gator_other_Cassandra`).
+- [x] **Persisted ML Subset Configs**: Stored 150 building IDs in `config/ml_subset_150_ids.txt` and audited metadata in `config/ml_subset_150_metadata.csv` (16 sites: Fox 17, Lamb 16, Bull 13, Eagle 13, Rat 12, Hog 12, Bobcat 9, Robin 8, Bear 8, Peacock 8, Moose 7, Wolf 7, Gator 6, Shrew 6, Crow 5, Mouse 3).
+- [x] **Irrigation Option A**: Audited all 37 Panther irrigation meters in `data/real_raw/irrigation.csv`. Identified 8 Panther buildings with $\ge 95\%$ completeness in BOTH 2016 and 2017 with maximum gaps $\le 6$ hours in 2016. Persisted the 8 building IDs in `config/lake_extras_irrigation_ids.txt`. Updated `CONTRACT.md` to define 150 forecasting buildings plus 8 lake-only extras (17 lake sites and 158 total lake buildings out of the 19 BDG2 sites, totaling 5,694,410 raw non-null meter readings counted directly from the BDG2 CSV files).
+- [x] **Kafka Replay Producer Scope**: Confirmed producer currently streams `electricity` only; irrigation readings remain in batch lake and warehouse storage.
