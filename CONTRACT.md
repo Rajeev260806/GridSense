@@ -11,7 +11,10 @@
 - **Lake-Only Extras (Option A — Multi-Meter Pipeline Extras)**:
   - Exactly **8 Panther irrigation buildings** (`Panther_lodging_Juliet`, `Panther_lodging_Drew`, `Panther_lodging_Arlene`, `Panther_lodging_Janice`, `Panther_lodging_Paulette`, `Panther_office_Antonette`, `Panther_lodging_Ricky`, `Panther_education_Richard`) audited for $\ge 95\%$ valid irrigation hours in both 2016 and 2017 with max gap $\le 6$ hours in 2016 (persisted in `config/lake_extras_irrigation_ids.txt`).
   - Included as lake-only extras in Parquet lake partitions (`clean_long`) and DuckDB warehouse views, bringing the data lake to **17 sites** (16 forecasting sites plus Panther; `Cockatoo` and `Swan` excluded due to missing/incomplete 2016 data) and **158 total buildings**.
-  - Raw Non-Null Readings Count: Exactly 5,694,410 valid non-null hourly meter readings counted directly from the raw BDG2 meter CSV files across 2016–2017 for all 158 lake buildings (5,477,047 for forecasting buildings + 136,941 irrigation readings + secondary meters for the 8 Panther extras).
+  - Exact Raw Reading Breakdown (5,694,410 total non-null readings counted directly from BDG2 meter CSV files):
+    - **150 Forecasting Buildings (5,477,047 readings)**: Electricity 2,524,763 (150 blds), Chilled Water 1,207,550 (71 blds), Steam 631,852 (40 blds), Hot Water 579,955 (34 blds), Gas 326,365 (19 blds), Water 155,070 (10 blds), Solar 51,492 (3 blds), Irrigation 0 (0 blds).
+    - **8 Panther Extras (217,363 readings)**: Irrigation 136,941 (8 blds), plus secondary meters: Water 34,642 (2 blds: `Panther_lodging_Janice` 17,460, `Panther_lodging_Juliet` 17,182), Electricity 28,309 (2 blds: `Panther_lodging_Janice` 14,155, `Panther_office_Antonette` 14,154), Gas 17,471 (1 bld: `Panther_lodging_Ricky` 17,471).
+    - **Combined 158 Lake Buildings Total**: Electricity 2,553,072 (152 blds), Chilled Water 1,207,550 (71 blds), Steam 631,852 (40 blds), Hot Water 579,955 (34 blds), Gas 343,836 (20 blds), Water 189,712 (12 blds), Irrigation 136,941 (8 blds), Solar 51,492 (3 blds). Total = 5,694,410.
   - Keeps irrigation strictly segregated out of the 150-building ML forecasting set while ensuring all 8 BDG2 meter types have real physical data in the lake.
 - **Producer Defaults**:
   - Replay window: 7 days
