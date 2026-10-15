@@ -5,6 +5,20 @@ The format is based on Keep a Changelog.
 
 ---
 
+## 2026-10-15, Implement Phase 5 Step C 1-Month (June 2017) Production Streaming Replay Benchmark
+- Branch: dev
+- Phase: Phase 5 / Production Replay & Real-Time Streaming
+- What changed:
+  - Enhanced `src/producer_phase5.py` to support arbitrary date intervals via CLI (`--start`, `--end`, `--seed`), reading from `clean_long/meter_type=electricity/year=2017/*/*.parquet`, and scaling fault injection proportionally for monthly replays.
+  - Optimized `src/streaming_pipeline.py` with `maxOffsetsPerTrigger=15000` and concurrent await loop for high-throughput micro-batch processing.
+  - Executed 1-month (June 2017) production replay through Kafka and Spark Streaming with 101,405 total messages (101,265 clean + 80 invalid + 40 duplicates + 20 late events).
+  - Cross-verified: 80 dead-letter events segregated, 40 duplicates dropped, 101,285 cold storage valid events (100% unique), 4,251 `meter_daily` rows (138 bldgs × 30d + 3 bldgs × 29d + 2 bldgs × 12d), 10,837 `site_window_metrics` rows, and **exactly 808 HBase alerts matching the batch detector for June 2017 1-to-1**.
+  - Measured throughput: Kafka producer achieved 7,865.7 events/sec; PySpark Structured Streaming consumer achieved ~1,718.7 events/sec across 7 micro-batches.
+  - Updated documentation in `docs/phases/phase-5-streaming.md` and `docs/PROGRESS.md`.
+- Files:
+  - Modified: `src/producer_phase5.py`, `src/streaming_pipeline.py`, `docs/phases/phase-5-streaming.md`, `docs/PROGRESS.md`
+- How verified: Executed 1-month replay benchmark; audited DuckDB cold storage, dead-letter, and HBase tables (`meter_daily`, `site_window_metrics`, `alerts`); confirmed 100% exact equality and reconciliation.
+
 ## 2026-10-15, Implement Phase 5 Step B 1-Week Production Streaming Replay and Real-Time Anomaly Detection
 - Branch: dev
 - Phase: Phase 5 / Production Replay & Real-Time Streaming

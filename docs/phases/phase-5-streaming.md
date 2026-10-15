@@ -58,3 +58,41 @@ Phase 5 integrates the real-time PySpark Structured Streaming pipeline with the 
 ### Throughput & Performance
 - **Kafka Producer Replay**: 23,698 messages in 3.33 seconds = **7,110.2 events/sec**.
 - **Spark Structured Streaming Consumer**: 23,698 events processed across 5 micro-batches in ~23 seconds of active processing = **~1,050 events/sec**.
+
+---
+
+## 5. Step C: 1-Month (June 2017) Replay Benchmark
+
+### Scope & Ingestion Architecture
+- **Target Period**: June 1, 2017 00:00:00 to June 30, 2017 23:59:59 (Full calendar month, 720 hours).
+- **Target Buildings**: 150 ML forecasting buildings (electricity only). 143 buildings active in June 2017.
+- **Clean Lake Readings**: 101,265 readings from `data/real_lake/clean_long/meter_type=electricity/year=2017/*/*.parquet`.
+- **Fault Injection**:
+  - 20 Corrupt JSON records
+  - 20 Negative readings
+  - 20 Null readings
+  - 20 Missing timestamps
+  - 40 Duplicate events
+  - 20 Late valid events (> 2h watermark on same day)
+  - **Total Messages Produced**: **101,405 events**.
+
+### Verification & Reconciliation Results
+
+| Metric | Producer Sent | Streaming Output | Verification Status |
+| :--- | :---: | :---: | :---: |
+| **Dead-Letter Events** | 80 | **80 records** | **PASS** (100% of malformed/negative/null events segregated) |
+| **Duplicates Dropped** | 40 | **40 dropped** | **PASS** (Zero duplicates in cold storage) |
+| **Cold Storage Valid Events** | 101,285 (clean + late) | **101,285 records** | **PASS** (101,265 clean + 20 late; 100% unique `event_id`) |
+| **HBase `meter_daily` Rows** | — | **4,251 rows** | **PASS** (138 bldgs × 30d + 3 bldgs × 29d + 2 bldgs × 12d = 4,251) |
+| **HBase `site_window_metrics` Rows** | — | 10,837 rows | **PASS** (6h sliding window / 1h slide across sites) |
+| **HBase `alerts` Table Rows** | — | **808 alerts** | **PASS** (Exact 1-to-1 match with batch detector for June 2017) |
+
+### Replay Data Reconciliation Notes
+- **Cold Storage Exact Equality**: Clean readings (101,265) + late events (20) = 101,285 valid records. Cold storage parquet files contain exactly 101,285 rows with 101,285 distinct `event_id`s.
+- **HBase `meter_daily` Explanation**: 138 buildings have readings for all 30 days ($138 \times 30 = 4,140$). 3 buildings have 29 days (`Gator_office_Carrie`, `Rat_education_Adrian`, `Rat_public_Helena` = 87). 2 buildings start reporting mid-month on June 19 with 12 days (`Lamb_education_Bert`, `Lamb_other_Minerva` = 24). Sum: $4,140 + 87 + 24 = 4,251$ building-days.
+- **HBase Alerts Match**: Stream-static join against `baseline_how` ($|z| \ge 13.0$) flagged exactly 808 alerts, matching the analytical batch anomaly detector on June 2017 data with 100% precision.
+
+### Throughput & Performance
+- **Kafka Producer Replay**: 101,405 messages in 12.89 seconds = **7,865.7 events/sec**.
+- **Spark Structured Streaming Consumer**: 101,405 events processed across 7 micro-batches in ~59 seconds of active processing = **~1,718.7 events/sec**.
+

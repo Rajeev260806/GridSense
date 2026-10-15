@@ -148,5 +148,15 @@ This document tracks the live implementation status of the GridSense platform ac
   - Sunk real-time alerts to HBase table `alerts` using reverse-timestamp row key (`rev(t)|building_id`).
   - Cross-verified: 20 dead-letter events segregated, 0 duplicates in cold storage (23,668 valid events exact match), 987 `meter_daily` rows (141 buildings × 7 days exact match), 2,595 `site_window_metrics` rows, and **exactly 177 HBase alerts matching the batch detector 1-to-1**.
   - Measured streaming pipeline throughput at **~1,050 events/sec**.
+- [x] **Step C (1-Month June 2017 Production Benchmark Replay)**:
+  - Replayed entire month of June 2017 (101,265 clean lake readings across 143 active buildings in the 150 ML subset) via `src/producer_phase5.py` into Kafka topic `energy_readings` with proportional fault injection (20 corrupt JSON, 20 negative, 20 null, 20 missing timestamps, 40 duplicates, 20 late events; total 101,405 events produced at 7,865.7 events/sec in 12.89s).
+  - Processed in PySpark Structured Streaming pipeline across 7 micro-batches in ~59s active processing (~1,718.7 events/sec).
+  - Verified exact equalities and reconciliations:
+    - Dead-letter: exactly **80 records** (100% of invalid events segregated).
+    - Duplicates dropped: exactly **40 dropped** (0 duplicates in cold storage).
+    - Cold storage valid events: exactly **101,285 records** (101,265 clean + 20 late events, 100% distinct `event_id`s).
+    - HBase `meter_daily`: exactly **4,251 rows** ($138 \times 30 + 3 \times 29 + 2 \times 12 = 4,251$ building-days).
+    - HBase `site_window_metrics`: **10,837 rows** (6h window / 1h slide).
+    - HBase `alerts`: exactly **808 alerts** (exact 1-to-1 match with batch anomaly detector for June 2017).
 
 

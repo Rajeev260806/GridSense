@@ -230,7 +230,7 @@ def run_streaming_pipelines(duration_seconds: int = 50, threshold: float = 13.0)
         .option("kafka.bootstrap.servers", "localhost:9092") \
         .option("subscribe", "energy_readings") \
         .option("startingOffsets", "earliest") \
-        .option("maxOffsetsPerTrigger", 5000) \
+        .option("maxOffsetsPerTrigger", 15000) \
         .load()
         
     # 2. Parse JSON payload and preserve partition/offset for corrupt records
@@ -298,8 +298,11 @@ def run_streaming_pipelines(duration_seconds: int = 50, threshold: float = 13.0)
         
     logger.info(f"Both Q1 and Q2 queries active. Streaming for {duration_seconds} seconds...")
     try:
-        query1.awaitTermination(timeout=duration_seconds)
-        query2.awaitTermination(timeout=duration_seconds)
+        t_end = time.time() + duration_seconds
+        while time.time() < t_end:
+            time.sleep(2)
+            if not (query1.isActive and query2.isActive):
+                break
     except Exception as e:
         logger.error(f"Streaming error: {e}")
     finally:

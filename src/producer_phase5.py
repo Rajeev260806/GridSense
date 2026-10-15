@@ -10,7 +10,7 @@ KAFKA_BOOTSTRAP = "localhost:9092"
 TOPIC_NAME = "energy_readings"
 
 def run_phase5_producer(start_date="2017-06-05", end_date="2017-06-11", seed=42):
-    print(f"=== GridSense Phase 5 Producer Replay: {start_date} to {end_date} (1 Week) ===")
+    print(f"=== GridSense Phase 5 Producer Replay: {start_date} to {end_date} ===")
     random.seed(seed)
     
     con = duckdb.connect()
@@ -26,7 +26,7 @@ def run_phase5_producer(start_date="2017-06-05", end_date="2017-06-11", seed=42)
         e.meter_type,
         e.ts,
         e.reading
-    FROM read_parquet('data/real_lake/clean_long/meter_type=electricity/year=2017/month=6/*.parquet', hive_partitioning=1) e
+    FROM read_parquet('data/real_lake/clean_long/meter_type=electricity/year=2017/*/*.parquet', hive_partitioning=1) e
     SEMI JOIN targets t ON e.building_id = t.building_id
     WHERE e.ts >= TIMESTAMP '{start_date} 00:00:00' AND e.ts <= TIMESTAMP '{end_date} 23:59:59'
     ORDER BY e.ts ASC, e.building_id ASC;
@@ -49,21 +49,24 @@ def run_phase5_producer(start_date="2017-06-05", end_date="2017-06-11", seed=42)
     )
     
     # 3. Seeded Fault Indices:
-    # - 5 corrupt JSON
-    # - 5 negative readings
-    # - 5 null readings
-    # - 5 missing timestamps
-    # - 10 duplicate events
-    # - 5 late events (4 hours late on same day, > 2h watermark)
-    fault_indices_corrupt = set(random.sample(range(500, 3000), 5))
-    fault_indices_neg = set(random.sample(range(3000, 6000), 5))
-    fault_indices_null = set(random.sample(range(6000, 9000), 5))
-    fault_indices_nots = set(random.sample(range(9000, 12000), 5))
-    duplicate_indices = set(random.sample(range(12000, 18000), 10))
+    # Scale proportionally for 1 month vs 1 week
+    if total_clean > 50000:
+        n_corrupt, n_neg, n_null, n_nots = 20, 20, 20, 20
+        n_dups, n_late = 40, 20
+    else:
+        n_corrupt, n_neg, n_null, n_nots = 5, 5, 5, 5
+        n_dups, n_late = 10, 5
+        
+    step = total_clean // 6
+    fault_indices_corrupt = set(random.sample(range(0, step), n_corrupt))
+    fault_indices_neg = set(random.sample(range(step, 2 * step), n_neg))
+    fault_indices_null = set(random.sample(range(2 * step, 3 * step), n_null))
+    fault_indices_nots = set(random.sample(range(3 * step, 4 * step), n_nots))
+    duplicate_indices = set(random.sample(range(4 * step, 5 * step), n_dups))
     
-    # Select late indices from June 8 where hour >= 8 so subtracting 4h stays on the same date (June 8)
-    eligible_late = [i for i, r in df.iterrows() if pd.Timestamp(r['ts']).day == 8 and pd.Timestamp(r['ts']).hour >= 8]
-    late_indices = set(random.sample(eligible_late, 5))
+    # Select late indices from hours >= 8 so subtracting 4h stays on the same calendar day
+    eligible_late = [i for i, r in df.iterrows() if pd.Timestamp(r['ts']).hour >= 8 and (5 * step <= i < total_clean)]
+    late_indices = set(random.sample(eligible_late, n_late))
     
     t_start = time.time()
     sent_count = 0
@@ -184,4 +187,10 @@ def run_phase5_producer(start_date="2017-06-05", end_date="2017-06-11", seed=42)
     }
 
 if __name__ == "__main__":
-    run_phase5_producer()
+    import argparse
+    parser = argparse.ArgumentParser(description="GridSense Phase 5 Kafka Replay Producer")
+    parser.add_argument("--start", default="2017-06-05", help="Start date (YYYY-MM-DD)")
+    parser.add_argument("--end", default="2017-06-11", help="End date (YYYY-MM-DD)")
+    parser.add_argument("--seed", type=int, default=42, help="Random seed")
+    args = parser.parse_args()
+    run_phase5_producer(start_date=args.start, end_date=args.end, seed=args.seed)
