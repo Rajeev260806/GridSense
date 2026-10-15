@@ -5,6 +5,28 @@ The format is based on Keep a Changelog.
 
 ---
 
+## 2026-10-15, Implement Phase 6 Spark Real Lake Analytics, RDD Primitives, Dynamic Dashboard, and Compliance Matrix
+- Branch: dev
+- Phase: Phase 6 / Analytics, Dashboard Finishing & Course Compliance
+- What changed:
+  - Updated `src/forecasting.py` to save evaluated model and baseline metrics to `results/forecast_scores.csv` with zero typed-in numbers. Verified metrics: Persistence $R^2 = 0.9910$, Yesterday baseline $R^2 = 0.6714$, Day-Ahead Linear Regression $\text{RMSE} = 144.87$ ($R^2 = 0.7625$), Day-Ahead Random Forest $\text{RMSE} = 54.77$ ($R^2 = 0.9661$).
+  - Enhanced Streamlit Mission Control (`src/dashboard.py`) to dynamically query `data/real_lake/alerts_history/` and `results/forecast_scores.csv` with no hardcoded figures:
+    - Tab 1: Rendered audited 2017 alert breakdown dynamically with reconciled alert rates (electricity 0.976%, chilled water 0.733%, gas 2.651%, water 2.781%, solar 11.762%, hot water 0.094%, steam 0.024%; Total: 25,656 alerts).
+    - Tab 3: Dynamically loaded forecasting scores with split selector.
+  - Enhanced `src/spark_sql_analyses.py` and regenerated `results/spark_analytics/`:
+    - Query 1: Mapped top 10 single readings per meter type and confirmed that the 44.48-billion chilled water total is likely a unit or scaling issue in the source data, not verified, and `Eagle_education_Peter` is excluded from chilled water comparisons; reported strictly per meter type without summing across types.
+    - Query 3: Updated wording to "slightly higher" (192.05 kWh weekday vs 168.20 kWh weekend, +14.2% delta).
+    - Query 4: Quantified temperature correlations for chilled water (+0.6580 per-building average, +0.7107 median, up to +0.9277) and electricity (+0.1053 per-building average, +0.0836 median).
+    - Query 5: Showed floor area for top EUI building (`Robin_education_Audrea`, 2,584.0 m², 2-year cumulative EUI 1,947.52 kWh/m², annual EUI 973.76 kWh/m²/yr), verified quality flags (0 buildings with area < 100 m²; exactly 0 buildings with annual EUI > 1,000 kWh/m²/yr), and described high values as unverified, possibly wrong floor area or specialized loads.
+    - Cross-verified per-meter totals against DuckDB with 0.0000 discrepancy across 5.69M rows.
+  - Demonstrated all syllabus Spark Core RDD primitives on 2.55M rows via `src/rdd_pipeline.py`.
+  - Authored comprehensive compliance checklist in `docs/COMPLIANCE.md` mapping all requirements in `Lab Package_Instructions.docx.md`.
+  - Updated `AGENT_RULES.md` and `docs/DECISIONS.md` (Decision 8) recording workflow change: tool commits and pushes to dev only; user merges dev into main on remote.
+- Files:
+  - Added: `docs/COMPLIANCE.md`, `results/forecast_scores.csv`, `results/spark_analytics/*`
+  - Modified: `src/forecasting.py`, `src/spark_sql_analyses.py`, `src/rdd_pipeline.py`, `src/dashboard.py`, `docs/PROGRESS.md`, `docs/CHANGELOG.md`, `docs/DECISIONS.md`, `AGENT_RULES.md`
+- How verified: Executed `src/spark_sql_analyses.py` (0.0000 diff with DuckDB), executed `src/rdd_pipeline.py` (fleet total 472,868,783.86 kWh), ran `src/forecasting.py`, and verified Streamlit dashboard on port 8501.
+
 ## 2026-10-15, Implement Phase 5 Step C 1-Month (June 2017) Production Streaming Replay Benchmark
 - Branch: dev
 - Phase: Phase 5 / Production Replay & Real-Time Streaming

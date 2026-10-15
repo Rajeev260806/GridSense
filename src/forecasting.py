@@ -1,4 +1,4 @@
-﻿import os
+import os
 import sys
 import time
 import duckdb
@@ -199,6 +199,30 @@ def run_ml_pipeline():
     print(f"{'Random Forest (Day-Ahead: no lag_1)':<40} | {'Test 2017 All':<18} | {eval_mae.evaluate(rf_da_test):<9.4f} | {eval_rmse.evaluate(rf_da_test):<9.4f} | {eval_r2.evaluate(rf_da_test):<8.4f}")
     print(f"{'Random Forest (Day-Ahead: no lag_1)':<40} | {'Test 2017 >=80%':<18} | {eval_mae.evaluate(rf_da_80):<9.4f} | {eval_rmse.evaluate(rf_da_80):<9.4f} | {eval_r2.evaluate(rf_da_80):<8.4f}")
     print("="*80)
+    
+    # Save scores to results/forecast_scores.csv with no hardcoded values
+    os.makedirs("results", exist_ok=True)
+    import pandas as pd
+    scores_records = [
+        {"forecast_type": "Hourly Forecast", "model_or_baseline": "Baseline Persistence (t-1)", "evaluation_split": "Test 2017 All", "mae": round(float(mae_t1), 4), "rmse": round(float(rmse_t1), 4), "r2": round(float(r2_t1), 4), "status": "Benchmark Reference"},
+        {"forecast_type": "Hourly Forecast", "model_or_baseline": "Linear Regression (Hourly: w/ lag_1)", "evaluation_split": "Val Nov-Dec 16", "mae": round(float(eval_mae.evaluate(lr_h_val)), 4), "rmse": round(float(eval_rmse.evaluate(lr_h_val)), 4), "r2": round(float(eval_r2.evaluate(lr_h_val)), 4), "status": "Trained Model"},
+        {"forecast_type": "Hourly Forecast", "model_or_baseline": "Linear Regression (Hourly: w/ lag_1)", "evaluation_split": "Test 2017 All", "mae": round(float(eval_mae.evaluate(lr_h_test)), 4), "rmse": round(float(eval_rmse.evaluate(lr_h_test)), 4), "r2": round(float(eval_r2.evaluate(lr_h_test)), 4), "status": "Close to Persistence"},
+        {"forecast_type": "Hourly Forecast", "model_or_baseline": "Linear Regression (Hourly: w/ lag_1)", "evaluation_split": "Test 2017 >=80%", "mae": round(float(eval_mae.evaluate(lr_h_80)), 4), "rmse": round(float(eval_rmse.evaluate(lr_h_80)), 4), "r2": round(float(eval_r2.evaluate(lr_h_80)), 4), "status": "Filtered Fleet Subset"},
+        {"forecast_type": "Hourly Forecast", "model_or_baseline": "Random Forest (Hourly: w/ lag_1)", "evaluation_split": "Val Nov-Dec 16", "mae": round(float(eval_mae.evaluate(rf_h_val)), 4), "rmse": round(float(eval_rmse.evaluate(rf_h_val)), 4), "r2": round(float(eval_r2.evaluate(rf_h_val)), 4), "status": "Trained Model"},
+        {"forecast_type": "Hourly Forecast", "model_or_baseline": "Random Forest (Hourly: w/ lag_1)", "evaluation_split": "Test 2017 All", "mae": round(float(eval_mae.evaluate(rf_h_test)), 4), "rmse": round(float(eval_rmse.evaluate(rf_h_test)), 4), "r2": round(float(eval_r2.evaluate(rf_h_test)), 4), "status": "Underperforms on Pooled Scale"},
+        {"forecast_type": "Hourly Forecast", "model_or_baseline": "Random Forest (Hourly: w/ lag_1)", "evaluation_split": "Test 2017 >=80%", "mae": round(float(eval_mae.evaluate(rf_h_80)), 4), "rmse": round(float(eval_rmse.evaluate(rf_h_80)), 4), "r2": round(float(eval_r2.evaluate(rf_h_80)), 4), "status": "Filtered Fleet Subset"},
+        {"forecast_type": "Day-Ahead Forecast", "model_or_baseline": "Baseline Yesterday (t-24)", "evaluation_split": "Test 2017 All", "mae": round(float(mae_t24), 4), "rmse": round(float(rmse_t24), 4), "r2": round(float(r2_t24), 4), "status": "Benchmark Reference"},
+        {"forecast_type": "Day-Ahead Forecast", "model_or_baseline": "Linear Regression (Day-Ahead: no lag_1)", "evaluation_split": "Val Nov-Dec 16", "mae": round(float(eval_mae.evaluate(lr_da_val)), 4), "rmse": round(float(eval_rmse.evaluate(lr_da_val)), 4), "r2": round(float(eval_r2.evaluate(lr_da_val)), 4), "status": "Trained Model"},
+        {"forecast_type": "Day-Ahead Forecast", "model_or_baseline": "Linear Regression (Day-Ahead: no lag_1)", "evaluation_split": "Test 2017 All", "mae": round(float(eval_mae.evaluate(lr_da_test)), 4), "rmse": round(float(eval_rmse.evaluate(lr_da_test)), 4), "r2": round(float(eval_r2.evaluate(lr_da_test)), 4), "status": "Beats Yesterday on RMSE & R²"},
+        {"forecast_type": "Day-Ahead Forecast", "model_or_baseline": "Linear Regression (Day-Ahead: no lag_1)", "evaluation_split": "Test 2017 >=80%", "mae": round(float(eval_mae.evaluate(lr_da_80)), 4), "rmse": round(float(eval_rmse.evaluate(lr_da_80)), 4), "r2": round(float(eval_r2.evaluate(lr_da_80)), 4), "status": "Filtered Fleet Subset"},
+        {"forecast_type": "Day-Ahead Forecast", "model_or_baseline": "Random Forest (Day-Ahead: no lag_1)", "evaluation_split": "Val Nov-Dec 16", "mae": round(float(eval_mae.evaluate(rf_da_val)), 4), "rmse": round(float(eval_rmse.evaluate(rf_da_val)), 4), "r2": round(float(eval_r2.evaluate(rf_da_val)), 4), "status": "Trained Model"},
+        {"forecast_type": "Day-Ahead Forecast", "model_or_baseline": "Random Forest (Day-Ahead: no lag_1)", "evaluation_split": "Test 2017 All", "mae": round(float(eval_mae.evaluate(rf_da_test)), 4), "rmse": round(float(eval_rmse.evaluate(rf_da_test)), 4), "r2": round(float(eval_r2.evaluate(rf_da_test)), 4), "status": "Beats Yesterday on RMSE & R²"},
+        {"forecast_type": "Day-Ahead Forecast", "model_or_baseline": "Random Forest (Day-Ahead: no lag_1)", "evaluation_split": "Test 2017 >=80%", "mae": round(float(eval_mae.evaluate(rf_da_80)), 4), "rmse": round(float(eval_rmse.evaluate(rf_da_80)), 4), "r2": round(float(eval_r2.evaluate(rf_da_80)), 4), "status": "Filtered Fleet Subset"}
+    ]
+    scores_out_df = pd.DataFrame(scores_records)
+    scores_csv_path = "results/forecast_scores.csv"
+    scores_out_df.to_csv(scores_csv_path, index=False)
+    print(f"Forecasting scores successfully written to {scores_csv_path}")
     print(f"Total Phase 4 pipeline runtime: {time.time() - t_start:.2f}s")
     spark.stop()
 

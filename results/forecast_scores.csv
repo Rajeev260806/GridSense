@@ -1,0 +1,15 @@
+forecast_type,model_or_baseline,evaluation_split,mae,rmse,r2,status
+Hourly Forecast,Baseline Persistence (t-1),Test 2017 All,7.7831,28.212,0.991,Benchmark Reference
+Hourly Forecast,Linear Regression (Hourly: w/ lag_1),Val Nov-Dec 16,7.9061,20.0206,0.995,Trained Model
+Hourly Forecast,Linear Regression (Hourly: w/ lag_1),Test 2017 All,8.3721,29.6747,0.99,Close to Persistence
+Hourly Forecast,Linear Regression (Hourly: w/ lag_1),Test 2017 >=80%,8.4982,30.1555,0.9898,Filtered Fleet Subset
+Hourly Forecast,Random Forest (Hourly: w/ lag_1),Val Nov-Dec 16,14.3183,37.3553,0.9827,Trained Model
+Hourly Forecast,Random Forest (Hourly: w/ lag_1),Test 2017 All,15.4228,40.2731,0.9816,Underperforms on Pooled Scale
+Hourly Forecast,Random Forest (Hourly: w/ lag_1),Test 2017 >=80%,15.6131,40.5064,0.9817,Filtered Fleet Subset
+Day-Ahead Forecast,Baseline Yesterday (t-24),Test 2017 All,17.0747,170.43,0.6714,Benchmark Reference
+Day-Ahead Forecast,Linear Regression (Day-Ahead: no lag_1),Val Nov-Dec 16,18.9665,41.3246,0.9788,Trained Model
+Day-Ahead Forecast,Linear Regression (Day-Ahead: no lag_1),Test 2017 All,21.7867,144.8711,0.7625,Beats Yesterday on RMSE & R²
+Day-Ahead Forecast,Linear Regression (Day-Ahead: no lag_1),Test 2017 >=80%,21.8691,147.6392,0.7563,Filtered Fleet Subset
+Day-Ahead Forecast,Random Forest (Day-Ahead: no lag_1),Val Nov-Dec 16,19.811,49.3489,0.9697,Trained Model
+Day-Ahead Forecast,Random Forest (Day-Ahead: no lag_1),Test 2017 All,20.9393,54.773,0.9661,Beats Yesterday on RMSE & R²
+Day-Ahead Forecast,Random Forest (Day-Ahead: no lag_1),Test 2017 >=80%,21.0344,54.3285,0.967,Filtered Fleet Subset

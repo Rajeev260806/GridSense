@@ -1,0 +1,153 @@
+building_id,primaryspaceusage,floor_area_sqm,two_year_cumulative_kwh,two_year_cumulative_eui_kwh_per_sqm,annual_eui_kwh_per_sqm,flag_small_area,flag_annual_eui_over_1000
+Robin_education_Audrea,Education,2584.0,5032389.03,1947.52,973.76,OK,OK
+Gator_assembly_Blanca,Entertainment/public assembly,8573.8,12397203.0,1445.94,722.97,OK,OK
+Rat_office_Annis,Office,594.6,581388.79,977.78,488.89,OK,OK
+Eagle_education_Norah,Education,9089.4,8637298.0,950.26,475.13,OK,OK
+Fox_education_Claude,Education,17957.6,17011171.46,947.3,473.65,OK,OK
+Rat_assembly_Alex,Entertainment/public assembly,129.7,111400.74,858.91,429.46,OK,OK
+Eagle_education_Raul,Education,15255.2,11456458.57,750.99,375.49,OK,OK
+Hog_education_Casandra,Education,26033.7,18935196.33,727.33,363.67,OK,OK
+Fox_education_Ray,Education,1185.5,834956.22,704.31,352.15,OK,OK
+Eagle_education_Sherrill,Education,18064.2,12116189.46,670.73,335.36,OK,OK
+Eagle_education_Peter,Education,41103.8,27069463.37,658.56,329.28,OK,OK
+Eagle_education_Roman,Education,18621.7,12049468.0,647.07,323.53,OK,OK
+Crow_education_Winston,Education,8659.1,5222371.83,603.11,301.55,OK,OK
+Bull_education_Dottie,Education,39822.6,23302650.0,585.16,292.58,OK,OK
+Gator_assembly_Marjorie,Entertainment/public assembly,1599.8,831328.03,519.64,259.82,OK,OK
+Fox_education_Marlana,Education,5997.8,3104774.03,517.65,258.83,OK,OK
+Hog_office_Betsy,Office,23175.3,11475365.26,495.15,247.58,OK,OK
+Moose_education_Abbie,Education,45000.0,21869330.63,485.99,242.99,OK,OK
+Gator_public_Marcie,Public services,3275.1,1581132.0,482.77,241.39,OK,OK
+Gator_office_Carrie,Office,24987.5,11962538.99,478.74,239.37,OK,OK
+Crow_education_Marlin,Education,7561.4,3601111.16,476.25,238.12,OK,OK
+Wolf_office_Nadia,Office,2745.0,1302987.41,474.68,237.34,OK,OK
+Fox_education_Andre,Education,17044.0,7974747.1,467.89,233.95,OK,OK
+Crow_education_Omer,Education,11857.4,5494201.33,463.36,231.68,OK,OK
+Bear_education_Chad,Education,39101.5,17514296.7,447.92,223.96,OK,OK
+Peacock_assembly_Russ,Entertainment/public assembly,5440.6,2427549.35,446.19,223.1,OK,OK
+Wolf_assembly_Sallie,Entertainment/public assembly,10794.0,4601692.32,426.32,213.16,OK,OK
+Eagle_office_Sonya,Office,8101.1,3160499.0,390.13,195.07,OK,OK
+Hog_office_Bill,Office,13375.5,5102689.78,381.5,190.75,OK,OK
+Gator_public_Beulah,Public services,338.9,127181.99,375.28,187.64,OK,OK
+Bear_education_Sharon,Education,5261.7,1968074.29,374.04,187.02,OK,OK
+Moose_education_Maria,Education,35999.9,13221679.96,367.27,183.63,OK,OK
+Hog_education_Wayne,Education,7964.8,2893894.3,363.34,181.67,OK,OK
+Robin_office_Adolph,Office,1321.0,475108.35,359.66,179.83,OK,OK
+Bull_education_Nina,Education,12131.0,4314782.0,355.68,177.84,OK,OK
+Mouse_health_Estela,Healthcare,17193.0,6111093.49,355.44,177.72,OK,OK
+Rat_public_Helena,Public services,1184.9,421053.3,355.35,177.67,OK,OK
+Panther_lodging_Janice,Lodging/residential,2272.0,782086.38,344.23,172.11,OK,OK
+Rat_public_Tommy,Public services,857.1,293488.55,342.42,171.21,OK,OK
+Bobcat_other_Timothy,Other,938.6,321394.13,342.42,171.21,OK,OK
+Crow_education_Keisha,Education,14173.2,4813005.63,339.58,169.79,OK,OK
+Rat_warehouse_Breanna,Warehouse/storage,4795.8,1590428.58,331.63,165.81,OK,OK
+Hog_education_Bruno,Education,13972.0,4621168.8,330.74,165.37,OK,OK
+Bull_assembly_Brandon,Entertainment/public assembly,4140.1,1327606.0,320.67,160.34,OK,OK
+Bull_assembly_Lance,Entertainment/public assembly,24355.6,7785731.5,319.67,159.83,OK,OK
+Rat_public_Faye,Public services,1712.4,544206.14,317.8,158.9,OK,OK
+Rat_assembly_Suzanne,Entertainment/public assembly,182.3,54505.96,298.99,149.5,OK,OK
+Bear_public_Lowell,Public services,12299.8,3603386.68,292.96,146.48,OK,OK
+Hog_assembly_Colette,Entertainment/public assembly,21783.5,6323141.18,290.27,145.14,OK,OK
+Peacock_lodging_Wes,Lodging/residential,9828.3,2837021.05,288.66,144.33,OK,OK
+Bull_education_Miranda,Education,10008.4,2877655.0,287.52,143.76,OK,OK
+Moose_education_Gladys,Education,67999.9,19517811.05,287.03,143.51,OK,OK
+Lamb_other_Minerva,Other,522.0,147058.82,281.72,140.86,OK,OK
+Fox_education_Lilly,Education,12236.3,3260866.37,266.49,133.25,OK,OK
+Panther_office_Antonette,Office,1752.2,445405.21,254.2,127.1,OK,OK
+Shrew_office_Lin,Office,13995.0,3526426.1,251.98,125.99,OK,OK
+Moose_education_Lori,Education,14000.0,3500201.48,250.01,125.01,OK,OK
+Fox_assembly_Johnnie,Entertainment/public assembly,23668.5,5881449.36,248.49,124.25,OK,OK
+Fox_education_Elvira,Education,13826.7,3312681.17,239.59,119.79,OK,OK
+Eagle_office_Henriette,Office,2181.5,517606.74,237.27,118.64,OK,OK
+Rat_education_Adrian,Education,5956.3,1356543.23,227.75,113.87,OK,OK
+Bull_education_Geneva,Education,2321.8,524375.0,225.85,112.92,OK,OK
+Fox_office_Berniece,Office,2173.2,488577.78,224.82,112.41,OK,OK
+Peacock_office_Annie,Office,6021.8,1342922.1,223.01,111.51,OK,OK
+Eagle_lodging_Casey,Lodging/residential,6132.8,1353336.68,220.67,110.34,OK,OK
+Eagle_office_Ryan,Office,2092.5,456884.0,218.34,109.17,OK,OK
+Bull_education_Olive,Education,5370.8,1161333.5,216.23,108.12,OK,OK
+Eagle_public_Preston,Public services,25861.3,5558746.97,214.94,107.47,OK,OK
+Fox_education_John,Education,4587.9,981370.41,213.9,106.95,OK,OK
+Moose_education_Clark,Education,70999.9,14801507.03,208.47,104.24,OK,OK
+Mouse_lodging_Vicente,Lodging/residential,3489.0,727155.02,208.41,104.21,OK,OK
+Bobcat_education_Toni,Education,2033.8,421219.09,207.11,103.55,OK,OK
+Rat_education_Meghan,Education,4561.5,939130.47,205.88,102.94,OK,OK
+Peacock_lodging_Francesca,Lodging/residential,3338.6,677116.84,202.81,101.41,OK,OK
+Bull_education_Miquel,Education,22820.4,4442926.5,194.69,97.35,OK,OK
+Hog_office_Randi,Office,8556.3,1647436.54,192.54,96.27,OK,OK
+Robin_education_Billi,Education,3560.0,665264.1,186.87,93.44,OK,OK
+Bobcat_education_Coleman,Education,10551.9,1967619.19,186.47,93.24,OK,OK
+Crow_education_Kate,Education,6320.2,1147952.44,181.63,90.82,OK,OK
+Fox_office_Sheila,Office,901.4,163434.57,181.31,90.66,OK,OK
+Bull_education_Elva,Education,5631.9,1018548.5,180.85,90.43,OK,OK
+Rat_education_Royal,Education,7218.6,1275678.08,176.72,88.36,OK,OK
+Fox_education_Delma,Education,9181.5,1618537.49,176.28,88.14,OK,OK
+Fox_education_Kim,Education,5782.1,1008663.58,174.45,87.22,OK,OK
+Robin_lodging_Elmer,Lodging/residential,9565.0,1643579.8,171.83,85.92,OK,OK
+Hog_office_Corey,Office,12033.9,2033414.54,168.97,84.49,OK,OK
+Lamb_health_Ken,Healthcare,1716.0,287999.03,167.83,83.92,OK,OK
+Bull_education_Brandi,Education,2901.6,480083.5,165.45,82.73,OK,OK
+Fox_assembly_Leeanne,Entertainment/public assembly,1932.8,319766.68,165.44,82.72,OK,OK
+Bear_education_Marta,Education,4455.1,736033.8,165.21,82.61,OK,OK
+Wolf_education_Bobby,Education,10494.0,1708963.3,162.85,81.43,OK,OK
+Bobcat_office_Nikita,Office,3895.7,632826.82,162.44,81.22,OK,OK
+Gator_other_Cassandra,Other,2567.8,401103.54,156.21,78.1,OK,OK
+Shrew_office_Kenneth,Office,1719.0,267481.4,155.6,77.8,OK,OK
+Bull_education_Magaret,Education,7954.6,1235091.0,155.27,77.63,OK,OK
+Moose_education_Marlon,Education,21000.0,3239730.15,154.27,77.14,OK,OK
+Shrew_office_Katherine,Office,3410.0,522907.6,153.35,76.67,OK,OK
+Eagle_office_Yadira,Office,15101.3,2282659.98,151.16,75.58,OK,OK
+Robin_lodging_Donna,Lodging/residential,2515.0,372845.82,148.25,74.12,OK,OK
+Peacock_lodging_Jamaal,Lodging/residential,25900.9,3790272.31,146.34,73.17,OK,OK
+Eagle_office_Freida,Office,7246.6,1054139.0,145.47,72.73,OK,OK
+Bull_education_Lenny,Education,4294.9,614559.5,143.09,71.55,OK,OK
+Eagle_office_Donovan,Office,8031.9,1146963.01,142.8,71.4,OK,OK
+Fox_lodging_Warren,Lodging/residential,4562.3,635474.43,139.29,69.64,OK,OK
+Bull_education_Pablo,Education,4810.3,659077.0,137.01,68.51,OK,OK
+Peacock_lodging_James,Lodging/residential,7702.7,1052689.75,136.67,68.33,OK,OK
+Peacock_lodging_Chloe,Lodging/residential,4120.4,561539.54,136.28,68.14,OK,OK
+Fox_lodging_Morris,Lodging/residential,3051.0,411041.68,134.72,67.36,OK,OK
+Hog_office_Simon,Office,2550.4,341466.0,133.89,66.94,OK,OK
+Peacock_public_Kelvin,Public services,37324.1,4989941.35,133.69,66.85,OK,OK
+Wolf_office_Emanuel,Office,2005.0,264656.18,132.0,66.0,OK,OK
+Bobcat_education_Marisha,Education,6913.8,889046.94,128.59,64.3,OK,OK
+Shrew_office_Ila,Office,10905.0,1396320.5,128.04,64.02,OK,OK
+Robin_lodging_Armand,Lodging/residential,5246.0,671191.36,127.94,63.97,OK,OK
+Hog_public_Gerard,Public services,7725.3,987285.53,127.8,63.9,OK,OK
+Mouse_health_Ileana,Healthcare,5399.0,685323.49,126.94,63.47,OK,OK
+Shrew_office_Doug,Office,5630.0,706784.1,125.54,62.77,OK,OK
+Hog_office_Guadalupe,Office,6778.0,827351.0,122.06,61.03,OK,OK
+Rat_education_Terese,Education,16722.5,2029416.31,121.36,60.68,OK,OK
+Wolf_education_Arnulfo,Education,5184.0,618880.56,119.38,59.69,OK,OK
+Moose_education_Marina,Education,6000.0,708351.88,118.06,59.03,OK,OK
+Robin_lodging_Celia,Lodging/residential,7721.0,899074.7,116.45,58.22,OK,OK
+Lamb_assembly_Dorothy,Entertainment/public assembly,5960.0,681711.77,114.38,57.19,OK,OK
+Wolf_public_Norma,Public services,23500.0,2572406.14,109.46,54.73,OK,OK
+Bobcat_assembly_Billy,Entertainment/public assembly,19859.1,2051164.56,103.29,51.64,OK,OK
+Lamb_education_Daniel,Education,1432.0,136829.75,95.55,47.78,OK,OK
+Robin_lodging_Dorthy,Lodging/residential,5842.9,544868.0,93.25,46.63,OK,OK
+Lamb_education_Isabelle,Education,2253.0,209355.76,92.92,46.46,OK,OK
+Wolf_education_Cheryl,Education,25605.0,2301278.45,89.88,44.94,OK,OK
+Bobcat_education_Alissa,Education,11254.8,997406.67,88.62,44.31,OK,OK
+Fox_education_Louie,Education,16645.2,1361657.92,81.8,40.9,OK,OK
+Shrew_office_Doris,Office,22568.9,1840205.7,81.54,40.77,OK,OK
+Bobcat_assembly_Camilla,Entertainment/public assembly,3696.4,301119.08,81.46,40.73,OK,OK
+Lamb_education_Robin,Education,8794.0,670409.21,76.23,38.12,OK,OK
+Lamb_public_Vania,Public services,4032.0,305382.12,75.74,37.87,OK,OK
+Fox_assembly_Cathy,Entertainment/public assembly,13386.0,1004077.14,75.01,37.5,OK,OK
+Bear_lodging_Dannie,Lodging/residential,2137.9,151324.98,70.78,35.39,OK,OK
+Lamb_education_Junior,Education,11285.0,776798.97,68.83,34.42,OK,OK
+Bobcat_office_Alma,Office,1060.9,72005.46,67.87,33.94,OK,OK
+Lamb_education_Gabriel,Education,2193.0,123950.77,56.52,28.26,OK,OK
+Bear_parking_Gordon,Parking,9154.6,485816.81,53.07,26.53,OK,OK
+Lamb_education_Hilary,Education,1281.0,67547.25,52.73,26.37,OK,OK
+Lamb_education_Philomena,Education,12732.0,664954.5,52.23,26.11,OK,OK
+Rat_education_Tristan,Education,10228.6,457401.39,44.72,22.36,OK,OK
+Lamb_education_Bert,Education,2403.0,103585.83,43.11,21.55,OK,OK
+Lamb_assembly_Delilah,Entertainment/public assembly,2887.0,112950.05,39.12,19.56,OK,OK
+Lamb_assembly_Walter,Entertainment/public assembly,1460.0,48622.93,33.3,16.65,OK,OK
+Lamb_education_Gabrielle,Education,2572.0,82746.93,32.17,16.09,OK,OK
+Hog_parking_Shannon,Parking,63138.2,1961051.15,31.06,15.53,OK,OK
+Lamb_assembly_Queen,Entertainment/public assembly,522.0,14151.27,27.11,13.55,OK,OK
+Bear_parking_Bruce,Parking,28441.3,734091.15,25.81,12.91,OK,OK
+Bear_education_Bonita,Education,389.2,3252.53,8.36,4.18,OK,OK

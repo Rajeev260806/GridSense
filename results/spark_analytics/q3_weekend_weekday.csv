@@ -1,0 +1,17 @@
+meter_type,day_type,avg_consumption,total_consumption
+chilledwater,Weekday,116925.43,100467005298.02
+chilledwater,Weekend,109247.86,38052121302.7
+electricity,Weekday,192.22,349891889.0
+electricity,Weekend,167.81,122976894.85
+gas,Weekday,683.63,166617952.12
+gas,Weekend,597.1,59776679.56
+hotwater,Weekday,35439.94,14653031570.59
+hotwater,Weekend,36410.09,6062061029.71
+irrigation,Weekday,725.27,70608657.61
+irrigation,Weekend,668.22,26452067.65
+solar,Weekday,24.5,897791.52
+solar,Weekend,26.98,400699.14
+steam,Weekday,463.5,208661514.45
+steam,Weekend,449.19,81603561.91
+water,Weekday,504.88,68028825.27
+water,Weekend,416.86,22915038.72

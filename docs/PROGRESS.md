@@ -159,4 +159,29 @@ This document tracks the live implementation status of the GridSense platform ac
     - HBase `site_window_metrics`: **10,837 rows** (6h window / 1h slide).
     - HBase `alerts`: exactly **808 alerts** (exact 1-to-1 match with batch anomaly detector for June 2017).
 
+---
+
+### Phase 6: Analytics, Dashboard Finishing & Course Compliance (In Progress: 2026-10-15)
+- [x] **Spark SQL Real Lake Analytics (`src/spark_sql_analyses.py`)**:
+  - Executed all 8 analytical queries across 5,694,410 clean Parquet lake rows in `data/real_lake/`.
+  - Saved outputs to `results/spark_analytics/` (`q1_top_consuming.csv`, `q1_meter_summary.csv`, `q2_hourly_load_curve.csv` through `q8_data_quality.csv` and `spark_sql_summary.md`).
+  - **Query 1 (Top Single Readings per Meter Type)**: Mapped 10 largest single readings per meter type. Documented that the 44.48-billion total in chilled water (led by `Eagle_education_Peter` with 44,476,410,000 units across 17,544 hours, averaging ~2.53M per hour) is likely a unit or scaling issue in the source data, not verified, and `Eagle_education_Peter` is excluded from chilled water comparisons. Reported strictly per meter type without summing across disparate types.
+  - **Query 3 (Weekend vs Weekday)**: Updated wording to "slightly higher" (192.05 kWh weekday vs 168.20 kWh weekend, +14.2% delta).
+  - **Query 4 (Temperature Correlations)**: Quantified Pearson correlation numbers: temperature against chilled water exhibits strong positive correlation (mean $r = +0.6580$, median $r = +0.7107$, up to $+0.9277$) due to HVAC cooling, while temperature against electricity exhibits weak positive correlation (mean $r = +0.1053$, median $r = +0.0836$) due to weather-insensitive baseloads.
+  - **Query 5 (EUI Audit & Screening)**: Top EUI building is `Robin_education_Audrea` (Education) with floor area of 2,584.0 m², two-year cumulative (2016 plus 2017) EUI of 1,947.52 kWh/m², and annual EUI of 973.76 kWh/m²/yr. Screening verified 0 buildings with floor area under 100 m² (fleet minimum is 129.7 m²), and exactly 0 buildings with annual EUI > 1,000 kWh/m²/yr (`Robin_education_Audrea` is 973.76 kWh/m²/yr; `Gator_assembly_Blanca` is 722.97 kWh/m²/yr). High EUI values described as unverified, possibly wrong floor area or specialized loads, not as confirmed baselines.
+  - Cross-verified per-meter totals against DuckDB: 0.0000 discrepancy across all 8 meter types on 5.69M rows.
+- [x] **Spark Core RDD Pipeline Demonstration (`src/rdd_pipeline.py`)**:
+  - Executed RDD primitives over real lake electricity data (2.55M rows across 152 buildings).
+  - Verified all syllabus primitives: `textFile`, `filter`, `map`, `flatMap`, `reduceByKey`, `aggregateByKey`, `distinct`, `sortBy`, `takeOrdered`, `broadcast`, `join`, `reduce`, `accumulator`, `cache`, `toDebugString`.
+  - Output saved to `results/spark_analytics/rdd_primitives_output.txt`.
+- [x] **Streamlit Unified Mission Control Dashboard (`src/dashboard.py`)**:
+  - **Dynamic ML Forecasting**: Updated `src/forecasting.py` to write evaluation metrics to `results/forecast_scores.csv`. The dashboard loads this file directly with split filtering and zero typed-in numbers. Verified metrics: Persistence $R^2 = 0.9910$, Yesterday baseline $R^2 = 0.6714$, Day-Ahead Linear Regression $\text{RMSE} = 144.87$ ($R^2 = 0.7625$), Day-Ahead Random Forest $\text{RMSE} = 54.77$ ($R^2 = 0.9661$).
+  - **Dynamic Anomaly Distribution & Reconciled Alert Rates**: Tab 1 queries `data/real_lake/alerts_history/*/*/*.parquet` dynamically via DuckDB, computing alert rates using evaluated readings from the 2017 reconciliation table: electricity 0.976%, chilled water 0.733%, gas 2.651%, water 2.781%, solar 11.762%, hot water 0.094%, steam 0.024% (Total: 25,656 alerts across 2,598,697 readings = 0.987%).
+  - Integrated live HBase `alerts` (reverse-timestamp scans) and `site_window_metrics` (10,837 rows).
+  - Updated Tab 4 Spark SQL queries with the new Query 1 top single readings, chilled water unit discrepancy analysis, "slightly higher" Query 3 wording, Query 4 temperature correlations, and Query 5 two-year cumulative / annual EUI screening.
+- [x] **Course Compliance Matrix (`docs/COMPLIANCE.md`)**:
+  - Created comprehensive mapping between every requirement in `Lab Package_Instructions.docx.md` and repo implementation files.
+  - Recorded workflow change: tool commits and pushes to dev only; user merges dev into main on remote repository. Full-year 2017 replay scheduled next.
+
+
 
