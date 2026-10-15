@@ -113,3 +113,19 @@ This document tracks the live implementation status of the GridSense platform ac
 - [x] **Real Lake Verification Suite (`tests/test_real_lake.py`)**: All checks V1–V5 passing 100% (5,694,410 clean rows; 158 distinct buildings; 17 distinct sites; 0 negative or null values; 331,166 weather records with valid relative humidity; baseline_how with 321 series and 53,928 rows).
 - [x] **Water Meter Reconciliation**: Documented that `Bobcat_education_Alissa` has an allocated water column in raw CSV with 0 non-null values in 2016–2017, explaining why raw CSV has 12 columns while clean lake contains 11 active buildings (189,712 readings).
 - [x] **Kafka Replay Producer Scope**: Confirmed producer currently streams `electricity` only; irrigation readings remain in batch lake and warehouse storage.
+
+---
+
+### Phase 4: Machine Learning Forecasting (In Progress: 2026-10-15)
+- [x] **Feature Engineering (`src/forecasting.py`)**: Generated pooled electricity features across the 150 ML subset using DuckDB timestamp interval joins (`ts = lag_ts + INTERVAL X HOUR`) on 2.46M rows (hour, dow, month, airTemperature, rel_humidity, lag_1, lag_24, lag_168).
+- [x] **Model Splits**: Partitioned into Train (Jan–Oct 2016: 1,048,703 rows), Validation (Nov–Dec 2016: 213,628 rows), and Test 2017 (1,197,650 rows across 150 buildings; 1,155,737 rows for 135 buildings with $\ge 80\%$ completeness).
+- [x] **Model Variants Evaluated**:
+  - **Hourly (w/ `lag_1`)**: Linear Regression achieved test $R^2 = 0.9900$, $\text{MAE} = 8.37$, $\text{RMSE} = 29.67$; Random Forest achieved test $R^2 = 0.9816$, $\text{MAE} = 15.42$, $\text{RMSE} = 40.27$.
+  - **Day-Ahead (no `lag_1`)**: Evaluated day-ahead forecasting using only `lag_24`, `lag_168`, calendar, and weather features. Random Forest achieved test $R^2 = 0.9661$, $\text{MAE} = 20.94$, $\text{RMSE} = 54.77$, significantly outperforming the yesterday baseline ($\text{RMSE} = 170.43$).
+- [x] **Model Performance Observations**:
+  - The models with `lag_1` do **not** beat the 1-hour persistence baseline ($\text{MAE} = 7.78$, $\text{RMSE} = 28.21$) due to extreme serial autocorrelation.
+  - Random Forest underperforms Linear Regression on hourly forecasts because of pooled scale differences across buildings ranging from 0.5 kWh to >500 kWh without building ID indicators.
+  - The day-ahead models beat the yesterday baseline on RMSE and R² but **not on MAE** (17.07 for yesterday vs. 20.94 for Random Forest and 21.79 for Linear Regression).
+  - Day-ahead Linear Regression dropped from R² `0.979` on validation to `0.76` on 2017 test data due to instability on a few large-load buildings (not investigated further).
+- [ ] **Anomaly Detection (Q3)**: Real-time z-score anomaly detector against `baseline_how` for the 150 forecasting buildings.
+

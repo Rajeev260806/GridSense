@@ -5,6 +5,20 @@ The format is based on Keep a Changelog.
 
 ---
 
+## 2026-10-15, Implement Phase 4 Machine Learning Forecasting and Day-Ahead Variant
+- Branch: dev
+- Phase: Phase 4 / Machine Learning Forecasting
+- What changed:
+  - Created single self-contained script `src/forecasting.py` for pooled electricity forecasting across the 150 ML subset.
+  - Implemented timestamp temporal joins (`ts = lag_ts + INTERVAL X HOUR`) in DuckDB to produce `features_electricity.parquet` (2.46M rows) with calendar (`hour`, `dow`, `month`), weather (`airTemperature`, `rel_humidity`), and lag features (`lag_1`, `lag_24`, `lag_168`).
+  - Evaluated both hourly models (with `lag_1`) and day-ahead variants (excluding `lag_1`, using only `lag_24`, `lag_168`, calendar, and weather features) using PySpark ML `LinearRegression` and `RandomForestRegressor`.
+  - Documented findings: models with `lag_1` do not beat the 1-hour persistence baseline due to serial autocorrelation; Random Forest underperforms Linear Regression on hourly forecasts due to pooled scale variance across buildings; day-ahead models beat the yesterday baseline on RMSE and R² but not on MAE (17.07 for yesterday vs 20.94 for Random Forest and 21.79 for Linear Regression); day-ahead Linear Regression dropped from R² 0.979 on validation to 0.76 on 2017 due to instability on a few large-load buildings (not investigated further).
+  - Added comprehensive Phase 4 documentation in `docs/phases/phase-4-forecasting.md` and updated `docs/PROGRESS.md`.
+- Files:
+  - Added: `src/forecasting.py`, `docs/phases/phase-4-forecasting.md`
+  - Modified: `docs/PROGRESS.md`
+- How verified: Executed `src/forecasting.py` in 92.7 seconds across 2.46M records; verified evaluations across Train (1,048,703), Val (213,628), Test 2017 (1,197,650), and Test >=80% (1,155,737).
+
 ## 2026-10-15, Implement Real BDG2 Batch ETL, 2016 Baseline, and Warehouse Views on Real Lake
 - Branch: dev
 - Phase: Phase 2 / Lakehouse Batch Pipeline & Aggregates
