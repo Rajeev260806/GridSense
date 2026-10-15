@@ -135,4 +135,18 @@ This document tracks the live implementation status of the GridSense platform ac
   - **Top Alert Buildings**: Wolf_education_Bobby (1,971 alerts), Bobcat_other_Timothy (1,882 alerts), Wolf_assembly_Sallie (1,547 alerts).
   - **Verification**: Hand recomputation test in `tests/test_anomaly_detector.py` verified 5 random samples match expected z-scores within $< 10^{-4}$.
 
+---
+
+### Phase 5: Production Replay & Real-Time Streaming Pipeline (In Progress: 2026-10-15)
+- [x] **Step A (Infrastructure Startup & Regression Verification)**:
+  - Started Kafka (9092) and HBase (9090, 16010, 2181) via Docker Compose.
+  - Re-verified smoke test 3 (Kafka produce/consume 10 msgs: PASS) and smoke test 5 (HBase create/put/get: PASS).
+  - Re-verified `tests/test_phase3_member_b.py` checks V5 (segregation: PASS), V6 (HBase `meter_daily` cells: PASS), and V7 (HBase `site_window_metrics` rows: PASS).
+- [x] **Step B (1-Week June 2017 Production Benchmark & Stream Anomaly Detection)**:
+  - Replayed June 5–11, 2017 electricity data (23,663 clean readings across 141 active buildings) via `src/producer_phase5.py` into Kafka topic `energy_readings` with seeded faults (5 corrupt JSON, 5 negative, 5 null, 5 missing timestamps, 10 duplicates, 5 late events; total 23,698 events at 7,110.2 events/sec).
+  - Implemented stream-static join against `baseline_how` inside `src/streaming_pipeline.py` using Spark's hour-of-week formula and configurable default threshold $|z| \ge 13.0$.
+  - Sunk real-time alerts to HBase table `alerts` using reverse-timestamp row key (`rev(t)|building_id`).
+  - Cross-verified: 20 dead-letter events segregated, 0 duplicates in cold storage (23,668 valid events exact match), 987 `meter_daily` rows (141 buildings × 7 days exact match), 2,595 `site_window_metrics` rows, and **exactly 177 HBase alerts matching the batch detector 1-to-1**.
+  - Measured streaming pipeline throughput at **~1,050 events/sec**.
+
 

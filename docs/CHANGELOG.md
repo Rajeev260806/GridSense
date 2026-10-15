@@ -5,6 +5,21 @@ The format is based on Keep a Changelog.
 
 ---
 
+## 2026-10-15, Implement Phase 5 Step B 1-Week Production Streaming Replay and Real-Time Anomaly Detection
+- Branch: dev
+- Phase: Phase 5 / Production Replay & Real-Time Streaming
+- What changed:
+  - Created `src/producer_phase5.py` replaying one week of 2017 electricity readings (June 5–11, 2017; 23,663 clean readings across 141 active buildings in the 150-building subset) into Kafka topic `energy_readings` with injected streaming faults (5 corrupt JSON, 5 negative readings, 5 null readings, 5 missing timestamps, 10 duplicate events, 5 late events; total 23,698 events).
+  - Enhanced `src/streaming_pipeline.py` with stream-static join against 2016 `baseline_how`, computing z-scores in near-real-time using Spark's hour-of-week formula and default threshold $|z| \ge 13.0$, and sinking alerts to HBase table `alerts` using reverse-timestamp row key (`rev(t)|building_id`).
+  - Implemented dynamic site extraction (`building_id.split('_')[0]`) for 6h sliding window / 1h slide aggregations in HBase `site_window_metrics`.
+  - Cross-verified: 20 dead-letter events segregated, 0 duplicates in cold storage (23,668 valid events exact match), 987 `meter_daily` rows (141 buildings × 7 days exact match), 2,595 `site_window_metrics` rows, and **exactly 177 HBase alerts matching the batch anomaly detector 1-to-1**.
+  - Measured throughput: Kafka producer achieved 7,110.2 events/sec; PySpark Structured Streaming consumer achieved ~1,050 events/sec.
+  - Added documentation in `docs/phases/phase-5-streaming.md` and updated `docs/PROGRESS.md`.
+- Files:
+  - Added: `src/producer_phase5.py`, `docs/phases/phase-5-streaming.md`
+  - Modified: `src/streaming_pipeline.py`, `docs/PROGRESS.md`
+- How verified: Executed `src/producer_phase5.py` and `src/streaming_pipeline.py`; verified HBase `alerts` (177 rows), `meter_daily` (987 rows), `site_window_metrics` (2,595 rows), cold storage (23,668 valid, 0 dups), and dead-letter (20 invalid).
+
 ## 2026-10-15, Implement Phase 4 Q3 Z-Score Anomaly Detector Against Baseline Hour-of-Week
 - Branch: dev
 - Phase: Phase 4 / Stream-Static Anomaly Detection
