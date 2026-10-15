@@ -5,13 +5,35 @@ The format is based on Keep a Changelog.
 
 ---
 
+## 2026-10-15, Implement Full-Year 2017 Streaming Replay Benchmark and Multi-Run Dashboard Analytics
+- Branch: dev
+- Phase: Phase 5 / Step D & Dashboard Finishing
+- What changed:
+  - Enhanced `src/producer_phase5.py` with `--full-year` flag and proportional fault injection (400 invalid, 200 duplicates, 100 late events across 1,217,683 clean electricity rows).
+  - Optimized `src/streaming_pipeline.py` for full-year execution with `maxOffsetsPerTrigger=30000` and HappyBase Thrift batch size `batch_size=5000` across `meter_daily`, `site_window_metrics`, and `alerts`.
+  - Executed Full-Year 2017 streaming replay benchmark through Kafka and Spark Structured Streaming with 1,218,383 total messages produced at 7,330.9 events/sec and processed at 4,230.5 events/sec across 41 micro-batches (288.0s active time).
+  - Fully reconciled all outputs:
+    - 400 dead-letter events segregated (100% of malformed/negative/null/missing ts events).
+    - 200 duplicate events dropped by 2h watermark deduplication.
+    - 1,217,783 cold storage valid events (1,217,683 clean + 100 late events; 100% distinct `event_id`s).
+    - 51,066 HBase `meter_daily` rows (exact match for 51,066 distinct building-days across 150 active buildings).
+    - 128,217 HBase `site_window_metrics` rows (6h sliding window / 1h slide).
+    - 11,880 HBase `alerts` rows: all 11,879 batch detector electricity alerts matched (100% recall) with exactly 1 boundary event added (`Lamb_education_Philomena` at 2017-12-08 03:30:00 where unrounded $z = 12.99997$ rounded to $13.0000$ in 4-decimal precision).
+  - Saved multi-run benchmarks to `results/replay_benchmarks.csv` with settings and throughputs (Month: `maxOffsetsPerTrigger: 15000`, 1,718.7 eps; Year: `maxOffsetsPerTrigger: 30000`, `batch_size: 5000`, 4,230.5 eps).
+  - Updated `src/dashboard.py` to dynamically load `results/replay_benchmarks.csv`, displaying both runs, comparative table, and active HBase state banner.
+  - Updated `docs/phases/phase-5-streaming.md`, `docs/PROGRESS.md`, and `docs/COMPLIANCE.md`.
+- Files:
+  - Added: `results/replay_benchmarks.csv`
+  - Modified: `src/producer_phase5.py`, `src/streaming_pipeline.py`, `src/dashboard.py`, `docs/phases/phase-5-streaming.md`, `docs/PROGRESS.md`, `docs/COMPLIANCE.md`, `docs/CHANGELOG.md`
+- How verified: Executed full-year replay and pipeline; queried DuckDB cold storage, dead-letter, and HappyBase tables; verified 100% reconciliation and exact mathematical parity.
+
 ## 2026-10-15, Implement Phase 6 Spark Real Lake Analytics, RDD Primitives, Dynamic Dashboard, and Compliance Matrix
 - Branch: dev
 - Phase: Phase 6 / Analytics, Dashboard Finishing & Course Compliance
 - What changed:
   - Updated `src/forecasting.py` to save evaluated model and baseline metrics to `results/forecast_scores.csv` with zero typed-in numbers. Verified metrics: Persistence $R^2 = 0.9910$, Yesterday baseline $R^2 = 0.6714$, Day-Ahead Linear Regression $\text{RMSE} = 144.87$ ($R^2 = 0.7625$), Day-Ahead Random Forest $\text{RMSE} = 54.77$ ($R^2 = 0.9661$).
   - Enhanced Streamlit Mission Control (`src/dashboard.py`) to dynamically query `data/real_lake/alerts_history/` and `results/forecast_scores.csv` with no hardcoded figures:
-    - Tab 1: Rendered audited 2017 alert breakdown dynamically with reconciled alert rates (electricity 0.976%, chilled water 0.733%, gas 2.651%, water 2.781%, solar 11.762%, hot water 0.094%, steam 0.024%; Total: 25,656 alerts).
+    - Tab 1: Rendered audited 2017 alert breakdown dynamically with reconciled alert rates (electricity 0.976%, chilled water 0.733%, gas 2.651%, water 2.781%, solar 11.762%, hot water 0.094%, steam 0.024%; Total: 25,655 alerts).
     - Tab 3: Dynamically loaded forecasting scores with split selector.
   - Enhanced `src/spark_sql_analyses.py` and regenerated `results/spark_analytics/`:
     - Query 1: Mapped top 10 single readings per meter type and confirmed that the 44.48-billion chilled water total is likely a unit or scaling issue in the source data, not verified, and `Eagle_education_Peter` is excluded from chilled water comparisons; reported strictly per meter type without summing across types.
@@ -63,7 +85,7 @@ The format is based on Keep a Changelog.
   - Created `src/anomaly_detector.py` implementing an analytical batch job for stream-static z-score anomaly detection against 2016 `baseline_how` profiles for the 150 ML forecasting buildings, evaluated exclusively on 2017 observations to prevent data leakage (the streaming version of this join will be integrated into Spark Streaming in Phase 5).
   - Fully reconciled 2017 lake readings (2,695,828 total clean): 17,167 with no baseline row (Peacock secondary meters starting in 2017) + 79,964 skipped for zero/null std (1,578 inactive slots in 2016 across 17 secondary series) + 2,598,697 evaluated readings = 2,695,828.
   - Resolved 0-indexed DuckDB `DAYOFWEEK` Sunday offset (`DAYOFWEEK * 24 + HOUR`), fully evaluating all 1,217,683 electricity readings in 2017 with 0 unjoined and 0 zero-variance slots (explaining the earlier ~360k gap caused by negative Sunday HOW indices).
-  - Documented known limitation that the hour-of-week profile ignores seasonality; evaluated alert rates across candidate thresholds ($|z| \in [3, 4, 5, 6, 13]$) and selected default threshold $|z| \ge 13.0$ flagging 25,656 alerts (0.987%, under 1%) to filter out seasonal drift and isolate true equipment anomalies.
+  - Documented known limitation that the hour-of-week profile ignores seasonality; evaluated alert rates across candidate thresholds ($|z| \in [3, 4, 5, 6, 13]$) and selected default threshold $|z| \ge 13.0$ flagging 25,655 alerts (0.987%, under 1%) to filter out seasonal drift and isolate true equipment anomalies.
   - Added verification test in `tests/test_anomaly_detector.py` recomputing z-scores by hand for 5 random readings and asserting exact match with detector output ($< 10^{-4}$).
   - Persisted partitioned alerts history to `data/real_lake/alerts_history/` by `meter_type` and `year` in 1.35 seconds.
   - Updated `docs/phases/phase-4-forecasting.md` and `docs/PROGRESS.md`.

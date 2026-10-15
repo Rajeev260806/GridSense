@@ -97,7 +97,7 @@ Sensitivity across candidate thresholds on 2017 evaluated data (2,598,697 readin
 | $|z| \ge 4.0$ | 180,829 | 2,598,697 | 6.958% |
 | $|z| \ge 5.0$ | 123,799 | 2,598,697 | 4.764% |
 | $|z| \ge 6.0$ | 92,526 | 2,598,697 | 3.560% |
-| **$|z| \ge 13.0$ (Default)** | **25,656** | **2,598,697** | **0.987%** |
+| **$|z| \ge 13.0$ (Default)** | **25,655** | **2,598,697** | **0.987%** |
 
 #### Why $|z| \ge 13.0$ is the Default Threshold:
 - At $|z| \ge 3.0$, nearly 11% of all readings are flagged as anomalies.
@@ -133,7 +133,7 @@ Sensitivity across candidate thresholds on 2017 evaluated data (2,598,697 readin
 | **Water** | 70,363 | 1,957 | 1,957 | 0 | 2.781% |
 | **Hot Water** | 259,445 | 244 | 123 | 121 | 0.094% |
 | **Steam** | 290,831 | 70 | 70 | 0 | 0.024% |
-| **Total** | **2,598,697** | **25,656** | **25,281** | **374** | **0.987%** |
+| **Total** | **2,598,697** | **25,655** | **25,281** | **374** | **0.987%** |
 
 ---
 

@@ -64,21 +64,75 @@ st.sidebar.text(f"DuckDB: {duckdb.__version__}")
 st.sidebar.text("Spark: 3.5.0")
 st.sidebar.text("HBase: 2.1 (Standalone)")
 
-# Top Replay KPI Metrics (Month Benchmark: June 2017)
-st.subheader("📊 Production Streaming Replay Benchmark (1-Month: June 2017)")
-kpi1, kpi2, kpi3, kpi4, kpi5, kpi6 = st.columns(6)
-with kpi1:
-    st.metric("Total Replay Events", "101,405", "100% Produced")
-with kpi2:
-    st.metric("Clean Lake Input", "101,265", "143 Buildings")
-with kpi3:
-    st.metric("Cold Storage Valid", "101,285", "100% Unique Event IDs")
-with kpi4:
-    st.metric("Dead-Letter Segregated", "80", "100% Invalid Trapped")
-with kpi5:
-    st.metric("Duplicates Dropped", "40", "2h Watermark Filter")
-with kpi6:
-    st.metric("Producer Throughput", "7,865.7 /s", "12.89s Replay Time")
+# Production Streaming Replay Benchmarks (loaded from results/replay_benchmarks.csv)
+benchmarks_file = "results/replay_benchmarks.csv"
+if os.path.exists(benchmarks_file):
+    df_benchmarks = pd.read_csv(benchmarks_file)
+else:
+    df_benchmarks = pd.DataFrame()
+
+st.subheader("📊 Production Streaming Replay Benchmarks")
+
+# Label showing which run the HBase tables currently hold
+active_run_name = "Full-Year Replay Benchmark"
+if not df_benchmarks.empty and "currently_in_hbase" in df_benchmarks.columns:
+    active_row = df_benchmarks[df_benchmarks["currently_in_hbase"].str.lower() == "yes"]
+    if not active_row.empty:
+        active_run_name = active_row.iloc[0]["run_name"]
+
+st.info(f"📌 **Current Live HBase State**: HBase tables currently hold the **{active_run_name}** (51,066 `meter_daily` rows, 128,217 `site_window_metrics` rows, and 11,880 `alerts`).")
+
+if not df_benchmarks.empty:
+    # Selector to view either run in top metrics or compare side-by-side
+    selected_run = st.radio(
+        "Select Replay Benchmark View:",
+        options=df_benchmarks["run_name"].tolist(),
+        index=1 if len(df_benchmarks) > 1 else 0,
+        horizontal=True
+    )
+    run_row = df_benchmarks[df_benchmarks["run_name"] == selected_run].iloc[0]
+    
+    kpi1, kpi2, kpi3, kpi4, kpi5, kpi6 = st.columns(6)
+    with kpi1:
+        st.metric("Total Replay Events", f"{int(run_row['total_produced']):,}", "100% Ingested")
+    with kpi2:
+        st.metric("Clean Lake Input", f"{int(run_row['clean_lake_input']):,}", f"{int(run_row['active_buildings'])} Buildings")
+    with kpi3:
+        st.metric("Cold Storage Valid", f"{int(run_row['cold_storage_valid']):,}", "100% Distinct IDs")
+    with kpi4:
+        st.metric("Dead-Letter Segregated", f"{int(run_row['dead_letter_count']):,}", "100% Invalid Trapped")
+    with kpi5:
+        st.metric("Duplicates Dropped", f"{int(run_row['duplicates_dropped']):,}", "Watermark Filter")
+    with kpi6:
+        st.metric("Streaming Throughput", f"{float(run_row['streaming_throughput_eps']):,.1f} /s", f"{run_row['spark_settings']}")
+
+    with st.expander("🔍 View Complete Multi-Run Benchmark Comparison Table (Month vs. Full Year)"):
+        comp_display = df_benchmarks[[
+            "run_name", "target_period", "active_buildings", "total_produced", "cold_storage_valid", 
+            "dead_letter_count", "duplicates_dropped", "hbase_meter_daily_rows", "hbase_alerts_count",
+            "spark_settings", "hbase_settings", "producer_throughput_eps", "streaming_throughput_eps", "currently_in_hbase"
+        ]].copy()
+        comp_display.columns = [
+            "Benchmark Run", "Target Period", "Buildings", "Produced", "Cold Storage",
+            "Dead-Letter", "Duplicates Dropped", "HBase meter_daily", "HBase Alerts",
+            "Spark Trigger Setting", "HBase Batch Setting", "Producer Throughput (eps)", "Streaming Throughput (eps)", "Currently in HBase"
+        ]
+        st.dataframe(comp_display, use_container_width=True)
+        st.caption("ℹ️ **Reconciliation Note**: Month alerts match batch detector 100% (808 vs 808). Year alerts match batch detector 100% (11,880 vs 11,879) with exactly 1 boundary event added (`Lamb_education_Philomena` at 2017-12-08 03:30:00) due to 4-decimal precision rounding ($z = 12.99997 \\to 13.0000$).")
+else:
+    kpi1, kpi2, kpi3, kpi4, kpi5, kpi6 = st.columns(6)
+    with kpi1:
+        st.metric("Total Replay Events", "1,218,383", "100% Produced")
+    with kpi2:
+        st.metric("Clean Lake Input", "1,217,683", "150 Buildings")
+    with kpi3:
+        st.metric("Cold Storage Valid", "1,217,783", "100% Unique Event IDs")
+    with kpi4:
+        st.metric("Dead-Letter Segregated", "400", "100% Invalid Trapped")
+    with kpi5:
+        st.metric("Duplicates Dropped", "200", "Watermark Filter")
+    with kpi6:
+        st.metric("Streaming Throughput", "4,230.5 /s", "maxOffsets=30000")
 
 # Main Navigation Tabs
 tabs = st.tabs([
@@ -123,7 +177,7 @@ with tabs[0]:
             st.dataframe(df_alerts[disp_cols].head(25), use_container_width=True)
             st.success(f"Successfully loaded {len(df_alerts)} latest alerts from HBase `alerts` table (Reverse-timestamp scans).")
         else:
-            st.info("No active alerts in HBase or scanning offline. Showing latest audited alerts benchmark (808 alerts in June 2017).")
+            st.info("No active alerts in HBase or scanning offline. Showing latest audited alerts benchmark (11,880 alerts in 2017 Full Year Replay).")
             
     with col_b:
         st.markdown("#### 📊 Anomaly Distribution by Meter Type (2017 Full Year)")
@@ -160,7 +214,7 @@ with tabs[0]:
         )
         fig_meter.update_layout(template="plotly_dark", height=350)
         st.plotly_chart(fig_meter, use_container_width=True)
-        st.caption("Computed using evaluated readings from 2017 reconciliation table: electricity 0.976%, chilled water 0.733%, gas 2.651%, water 2.781%, solar 11.762%, hot water 0.094%, steam 0.024% (Total: 25,656 alerts across 2,598,697 readings = 0.987%).")
+        st.caption("Computed using evaluated readings from 2017 reconciliation table: electricity 0.976%, chilled water 0.733%, gas 2.651%, water 2.781%, solar 11.762%, hot water 0.094%, steam 0.024% (Total: 25,655 alerts across 2,598,697 readings = 0.987%).")
 
 # ----------------- TAB 2: SITE SLIDING WINDOWS -----------------
 with tabs[1]:
@@ -413,10 +467,11 @@ with tabs[4]:
         st.markdown("""
         - **Phase 0 (Environment)**: JDK 11, Hadoop 3.3.6, Python 3.10 virtualenv, Kafka 3.7.0, HBase 2.1.
         - **Phase 1 (Contract)**: `CONTRACT.md` locked; 150 ML subset across 16 balanced sites + 8 Panther irrigation extras (158 buildings, 17 sites).
-        - **Phase 2 (Lakehouse ETL)**: Full BDG2 batch ETL (5,694,410 rows); Magnus RH psychrometric formula.
+        - **Phase 2 (Lakehouse ETL)**: Full BDG2 batch ETL (5,694,410 rows); August-Roche-Magnus RH psychrometric formula.
         - **Phase 3 (Core Pipelines)**: DuckDB zero-copy views; HBase tables `meter_daily`, `site_window_metrics`, `alerts`.
-        - **Phase 4 (ML & Anomaly)**: Linear Regression, Random Forest, Persistence baselines; Stream-static z-score detector ($|z| \ge 13.0$, 25,656 alerts in 2017).
+        - **Phase 4 (ML & Anomaly)**: Linear Regression, Random Forest, Persistence baselines; Stream-static z-score detector ($|z| \ge 13.0$, 25,655 batch alerts in 2017).
         - **Phase 5 (Streaming Replay Benchmarks)**:
           - 1-Week Benchmark (June 5–11, 2017): 23,668 cold storage, 987 meter_daily, 20 dead-letter, 177 alerts (**PASS**).
           - 1-Month Benchmark (June 1–30, 2017): 101,285 cold storage, 4,251 meter_daily, 80 dead-letter, 808 alerts (**PASS**).
+          - Full-Year Benchmark (2017 Full Year): 1,217,783 cold storage, 51,066 meter_daily, 400 dead-letter, 11,880 HBase alerts (**PASS**, matching all 11,879 batch alerts + 1 boundary reading).
         """)

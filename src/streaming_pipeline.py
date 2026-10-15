@@ -108,7 +108,7 @@ def sink_q1_to_storage_and_hbase(batch_df, batch_id, threshold=13.0):
         table_meter = conn.table(b"meter_daily")
         
         # A. Sync to HBase meter_daily
-        with table_meter.batch() as b:
+        with table_meter.batch(batch_size=5000) as b:
             for _, r in valid_pdf.iterrows():
                 b_id = str(r["building_id"])
                 m_type = str(r["meter_type"])
@@ -146,7 +146,7 @@ def sink_q1_to_storage_and_hbase(batch_df, batch_id, threshold=13.0):
                 lambda z: "HIGH_CONSUMPTION_SPIKE" if z >= threshold else "UNEXPECTED_LOW_DROP"
             )
             table_alerts = conn.table(b"alerts")
-            with table_alerts.batch() as b_alert:
+            with table_alerts.batch(batch_size=5000) as b_alert:
                 for _, a_row in alerts_df.iterrows():
                     b_id = str(a_row["building_id"])
                     m_type = str(a_row["meter_type"])
@@ -187,7 +187,7 @@ def sink_q2_to_hbase_window(batch_df, batch_id):
     conn = happybase.Connection("localhost", port=9090)
     table = conn.table(b"site_window_metrics")
     
-    with table.batch() as b:
+    with table.batch(batch_size=5000) as b:
         for _, r in pdf.iterrows():
             site_id = str(r["site_id"])
             meter_type = str(r["meter_type"])
@@ -230,7 +230,7 @@ def run_streaming_pipelines(duration_seconds: int = 50, threshold: float = 13.0)
         .option("kafka.bootstrap.servers", "localhost:9092") \
         .option("subscribe", "energy_readings") \
         .option("startingOffsets", "earliest") \
-        .option("maxOffsetsPerTrigger", 15000) \
+        .option("maxOffsetsPerTrigger", 30000) \
         .load()
         
     # 2. Parse JSON payload and preserve partition/offset for corrupt records
