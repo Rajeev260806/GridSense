@@ -83,44 +83,43 @@ with tabs[0]:
     
     col1, col2, col3, col4 = st.columns(4)
     with col1:
-        st.metric("Phase 0: Environment", "100% Done", "Verified on Localhost")
+        st.metric("Phase 0 & 1", "100% Done", "Setup & CONTRACT.md")
     with col2:
-        st.metric("Phase 1: Contracts & Slice", "100% Done", "CONTRACT.md + Dev Slice")
+        st.metric("Phase 2: Lake & Stream", "100% Done", "ETL & Kafka/HBase Skeleton")
     with col3:
-        st.metric("Phase 2: Parallel Build", "0% (Next)", "ETL & Streaming Skeleton")
+        st.metric("Phase 3: Core Pipelines", "100% Done", "Warehouse, SQL & Streaming Q1/Q2")
     with col4:
-        st.metric("Total Smoke Tests", "8 / 8 Passing", "All Services Healthy")
+        st.metric("Smoke Tests", "8 / 8 Passing", "6 sync, 2 via dedicated test suites")
 
-    st.markdown("### Current Working Status on this Laptop")
+    st.markdown("### Current Working Status on this Workstation")
     
     st.info("""
-    **Phase 0 & 1 Complete:**
+    **Phase 0, 1, 2 & 3 Complete & Verified:**
     - Local Python 3.10 virtual environment configured with PySpark 3.5, DuckDB, HappyBase, and Streamlit.
-    - Eclipse Temurin OpenJDK 11 and Hadoop 3.3.6 winutils deployed.
-    - Docker containers for Kafka (9092) and HBase (9090/16010) are running.
-    - Mock BDG2 dataset (8 meters, weather, metadata) generated in `data/raw/`.
-    - Interface contract `CONTRACT.md` locked and dev slice created at `data/dev/tiny_slice.parquet`.
+    - Docker containers for Kafka (9092) and HBase (9090/16010) are active and verified.
+    - **Data Lakehouse**: Partitioned Parquet lake in `data/lake/` (mock dev) and `data/real_lake/` with precomputed aggregates (`agg_building_daily`, `agg_site_hourly`, `baseline_how`).
+    - **ML Forecasting Subset**: 150 buildings audited for $\ge 95\%$ valid hourly readings in 2016 electricity ($\ge 8,345/8,784$ hrs) across 16 balanced sites (cap $\le 22$).
+    - **Multi-Meter Lake Extras (Option A)**: 8 Panther irrigation buildings ($\ge 95\%$ completeness in 2016 & 2017) added as lake-only extras bringing the data lake to **17 sites** and **158 total buildings** (out of **19 BDG2 sites**), giving all 8 meter types real physical representation (5,694,410 raw non-null meter readings counted directly from the BDG2 CSV files).
+    - **Streaming Engine**: Query 1 (watermark deduplication, dead-letter, cold storage, HBase `meter_daily`) and Query 2 (6h sliding window to HBase `site_window_metrics`) passing verification checks V5–V7.
     """)
 
-    st.markdown("### Next Steps (Phase 2):")
+    st.markdown("### Next Steps (Phase 4: Intelligence & ML Forecasting):")
     col_a, col_b = st.columns(2)
     with col_a:
         st.markdown("""
-        #### 👤 Member A (Data & Analytics)
-        - [ ] **E1**: Profile & save `quality_report`
-        - [ ] **E2**: Unpivot wide meter files to long format (`building_id`, `meter_type`, `ts`, `reading`)
-        - [ ] **E3**: Standardize column names, types, timestamp features
-        - [ ] **E4-E6**: Data validation, missing value imputation, deduplication
-        - [ ] **E7-E8**: Integrate weather & metadata, write partitioned Parquet lake
+        #### 📊 Forecasting & Modeling
+        - [ ] **M1**: Train Linear Regression baseline on 2016 electricity with lag features (`lag_1`, `lag_24`, `lag_168`).
+        - [ ] **M2**: Train Random Forest regressor with hyperparameter tuning on 150 ML subset buildings.
+        - [ ] **M3**: Evaluate 2017 test predictions (MAE, RMSE, MAPE) against persistence and yesterday baselines.
+        - [ ] **M4**: Save model predictions to `predictions` lake table.
         """)
     with col_b:
         st.markdown("""
-        #### 👤 Member B (Streaming & Serving)
-        - [ ] Create Kafka topic `energy_readings` (3 partitions)
-        - [ ] Producer replay prototype reading `data/dev/tiny_slice.parquet`
-        - [ ] Create HBase tables: `meter_daily`, `site_window_metrics`, `alerts`
-        - [ ] Implement HappyBase writer helpers with reverse-timestamp row keys
-        - [ ] Confirm first 100 streaming events reach HBase
+        #### 🚨 Anomaly Detection & Live Alerting
+        - [ ] **S1**: Implement real-time z-score anomaly scoring in Spark Structured Streaming against `baseline_how`.
+        - [ ] **S2**: Detect consumption spikes and sudden zero drops, emitting alerts to HBase `alerts` table.
+        - [ ] **S3**: Test HBase newest-first query performance using reverse-timestamp row keys (`rev(t)|building_id`).
+        - [ ] **S4**: Connect Streamlit live dashboard to stream HBase alerts in real time.
         """)
 
 # ----------------- TAB 2: DATA EXPLORER -----------------

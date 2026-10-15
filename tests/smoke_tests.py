@@ -86,7 +86,10 @@ def run_tests():
     except Exception as e:
         print(f"FAIL Fail: Kafka error - {e}. Is Kafka running?")
 
-    # Test 5 (Skipping 4 for brevity in synchronous script, readStream is hard to assert synchronously here)
+    # Test 4 & 6 Note (Skipped in synchronous runner to prevent blocking)
+    print("\nTest 4: Spark readStream from Kafka to console (SKIPPED in sync runner; covered in src/streaming_skeleton.py)")
+    
+    # Test 5
     print("\nTest 5: HBase standalone + Thrift; happybase create/put/get")
     try:
         import happybase
@@ -103,6 +106,8 @@ def run_tests():
             print("FAIL Fail: HBase row mismatch.")
     except Exception as e:
         print(f"FAIL Fail: HBase error - {e}. Is HBase running via Thrift on 9090?")
+
+    print("\nTest 6: foreachBatch writes 100 rows to HBase (SKIPPED in sync runner; covered in tests/test_stream_to_hbase.py & tests/test_phase3_member_b.py)")
 
     # Test 7
     print("\nTest 7: DuckDB reads a Spark-written Parquet")

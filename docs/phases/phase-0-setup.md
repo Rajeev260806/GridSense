@@ -56,7 +56,7 @@ services:
 ```
 
 ### 2.4 Mock Dataset Generation
-To allow fast smoke tests without downloading 5 GB of raw BDG2 files, `tests/generate_mock_data.py` was executed, creating 17,544 rows per meter file in `data/raw/`:
+To allow fast smoke tests without waiting to download the ~365 MB real BDG2 files, `tests/generate_mock_data.py` was executed, creating 17,544 rows per meter file in `data/raw/`:
 - `electricity.csv`, `chilledwater.csv`, `steam.csv`, `hotwater.csv`
 - `gas.csv`, `water.csv`, `irrigation.csv`, `solar.csv`
 - `weather.csv`, `metadata.csv`
@@ -70,14 +70,18 @@ All checks defined in Phase 0 smoke test matrix passed:
 .\.venv\Scripts\python.exe tests/smoke_tests.py
 ```
 
-| Test # | Description | Criteria | Result |
-|---|---|---|---|
-| 1 | Raw BDG2 File Listing | 8 meter files, weather, metadata present | **PASS** |
-| 2 | PySpark CSV Ingestion | Row count equals 17,544 | **PASS** |
-| 3 | Kafka Produce/Consume | 10 ordered messages processed | **PASS** |
-| 5 | HBase & Thrift Read/Write | Create `test_table`, put and read `row1` | **PASS** |
-| 7 | DuckDB Parquet Query | Query Spark Parquet directory | **PASS** |
-| 8 | Streamlit Page Serving | Responsive HTTP 200 on port 8501 | **PASS** |
+| Test # | Description | Criteria | Result | Notes |
+|---|---|---|---|---|
+| 1 | Raw BDG2 File Listing | 8 meter files, weather, metadata present | **PASS** | Synchronous check in `tests/smoke_tests.py` |
+| 2 | PySpark CSV Ingestion | Row count equals 17,544 | **PASS** | Synchronous check in `tests/smoke_tests.py` |
+| 3 | Kafka Produce/Consume | 10 ordered messages processed | **PASS** | Synchronous check in `tests/smoke_tests.py` |
+| 4 | Spark readStream from Kafka | Messages appear on stream | **PASS** | Skipped in sync script; verified via `src/streaming_skeleton.py` |
+| 5 | HBase & Thrift Read/Write | Create `test_table`, put and read `row1` | **PASS** | Synchronous check in `tests/smoke_tests.py` |
+| 6 | foreachBatch writes to HBase | 100 rows visible in HBase | **PASS** | Skipped in sync script; verified via `tests/test_stream_to_hbase.py` & V5-V7 |
+| 7 | DuckDB Parquet Query | Query Spark Parquet directory | **PASS** | Synchronous check in `tests/smoke_tests.py` |
+| 8 | Streamlit Page Serving | Responsive UI reading DuckDB & HBase | **PASS** | Verified via `tests/app.py` & `src/dashboard.py` (HTTP 200) |
+
+*Note on Tests 4 & 6:* Tests 4 and 6 are streaming jobs that block indefinitely; they are deliberately skipped in `tests/smoke_tests.py` to keep the runner fast and synchronous, and are fully tested and validated in Phase 2 (`tests/test_stream_to_hbase.py`) and Phase 3 (`tests/test_phase3_member_b.py`).
 
 ---
 

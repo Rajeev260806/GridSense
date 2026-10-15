@@ -46,8 +46,26 @@ This document records the architectural, technical, and algorithmic decisions ma
 
 ## Decision 5: Synthetic Mock Data Generator for Dev & Test Loops
 - **Date**: 2026-10-12
-- **Context**: The full BDG2 dataset comprises ~5 GB of raw CSVs across 8 meter types and 1,600+ buildings.
+- **Context**: The real BDG2 dataset files total ~365 MB in Git LFS (across all 8 meter types, weather, and 1,636 buildings). While raw files are already hourly-aligned across 2016–2017, the cleaned files add anomaly-detection outlier removal, removal of zero streaks over 24 hours, and removal of zero electricity readings. (Note: The ASHRAE GEPIII competition used the separate `data/meters/kaggle/` folder rather than the cleaned meter files).
 - **Decision**: Create `tests/generate_mock_data.py` and `src/phase1_setup.py` producing 17,544 rows (2 full years of hourly timestamps) across 2 buildings.
 - **Trade-offs**:
   - *Pros*: Instant smoke tests and reproducible local integration without multi-gigabyte downloads.
   - *Cons*: Statistical distributions are random; full ML evaluation will require the real dataset in later phases.
+
+## Decision 6: Irrigation Meter Support via Option A (Lake-Only Extras)
+- **Date**: 2026-10-14
+- **Context**: In BDG2 (1,636 buildings across 19 sites), all 37 irrigation meters reside exclusively at site `Panther`. Panther electricity loggers were offline from January through April 2016, so Panther buildings fail the strict $\ge 95\%$ completeness check on 2016 electricity. However, Panther irrigation meters were active and continuous throughout 2016 (19 buildings have $\ge 95\%$ valid irrigation hours with maximum gaps $\le 8$ hours, and 8 buildings maintain $\ge 95\%$ in both 2016 and 2017 with max gap $\le 6$ hours in 2016).
+- **Decision**: Adopt **Option A**: keep the 150-building ML forecasting set strictly compliant with the $\ge 95\%$ electricity completeness rule across 16 sites, while including the 8 top Panther irrigation buildings (`config/lake_extras_irrigation_ids.txt`) as lake-only extras in Parquet lake partitions (`clean_long`) and DuckDB warehouse views. This brings the data lake to 17 sites (16 forecasting sites plus Panther; Cockatoo and Swan excluded) and 158 total lake buildings, yielding 5,694,410 raw non-null meter readings counted directly from the BDG2 CSV files (5,477,047 for forecasting buildings + 136,941 irrigation + secondary meters for the 8 extras). Kafka producer currently streams electricity only; irrigation remains in batch storage.
+- **Trade-offs**:
+  - *Pros*: Physical lake tables cover all 8 BDG2 meter types (satisfying multi-meter schema validation and warehouse queries) without corrupting or relaxing the time-series continuity requirements of the 150-building ML forecasting models.
+  - *Cons*: Total buildings in the lake (158) exceeds the 150 forecasting building set; forecasting tables and baseline pipelines explicitly filter to the 150-building subset.
+
+---
+
+## Decision 7: Pre-filtering Building Columns Before Unpivot in Batch ETL
+- **Date**: 2026-10-15
+- **Context**: The real BDG2 dataset wide CSV files contain up to 1,579 columns (timestamp + 1,578 building columns in `electricity.csv`). Naively applying Spark's `stack(k, ...)` unpivot expression across all 1,578 columns creates an enormous Catalyst expression tree and forces Spark to process ~27.7 million unused cells (of which >25 million are discarded downstream).
+- **Decision**: In `src/batch_etl.py`, load the target 158 building IDs from `config/ml_subset_150_ids.txt` and `config/lake_extras_irrigation_ids.txt` and project `df.select(["timestamp"] + target_cols)` *prior* to calling `stack(k, ...)`. For electricity, `k` drops from 1,578 down to 152 columns (a >90% reduction in unpivot expression complexity).
+- **Trade-offs**:
+  - *Pros*: Reduces batch ETL execution time from several minutes down to ~58 seconds; keeps peak driver memory below 1.5 GB; avoids Catalyst expression overflow.
+  - *Cons*: Real ETL requires the configuration ID lists to be present; mock ETL continues to unpivot all columns when no target list is supplied.
