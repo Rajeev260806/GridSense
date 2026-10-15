@@ -1,6 +1,7 @@
 import os
 import sys
 import logging
+import argparse
 from pyspark.sql import SparkSession
 from pyspark.sql import functions as F
 from pyspark.sql.types import DoubleType, StringType, TimestampType, IntegerType
@@ -39,6 +40,23 @@ METER_CONFIGS = {
     "solar": {"file": "solar.csv", "unit": "kWh"},
 }
 
+def load_target_building_ids(config_files=None):
+    """Load target building IDs from config files if available."""
+    if config_files is None:
+        config_files = [
+            "config/ml_subset_150_ids.txt",
+            "config/lake_extras_irrigation_ids.txt"
+        ]
+    target_ids = set()
+    for cfg in config_files:
+        if os.path.exists(cfg):
+            with open(cfg, "r") as f:
+                for line in f:
+                    bid = line.strip()
+                    if bid and not bid.startswith("#"):
+                        target_ids.add(bid)
+    return target_ids
+
 def get_spark_session():
     return SparkSession.builder \
         .appName("GridSense-BatchETL") \
@@ -48,18 +66,20 @@ def get_spark_session():
         .config("spark.sql.shuffle.partitions", "4") \
         .getOrCreate()
 
-def profile_raw_data(spark):
+def profile_raw_data(spark, raw_dir="data/raw", lake_dir="data/lake", target_ids=None):
     """E1: Profile raw files and generate quality_report"""
-    logger.info("Starting E1: Profiling raw data files...")
+    logger.info(f"Starting E1: Profiling raw data files from {raw_dir}...")
     profiles = []
     
     for meter_name, cfg in METER_CONFIGS.items():
-        csv_path = os.path.join("data/raw", cfg["file"])
+        csv_path = os.path.join(raw_dir, cfg["file"])
         if os.path.exists(csv_path):
             df = spark.read.csv(csv_path, header=True)
             total_rows = df.count()
             cols = df.columns
             building_cols = [c for c in cols if c != "timestamp"]
+            if target_ids:
+                building_cols = [c for c in building_cols if c in target_ids]
             
             profiles.append({
                 "dataset": meter_name,
@@ -71,8 +91,9 @@ def profile_raw_data(spark):
             })
     
     # Weather profile
-    if os.path.exists("data/raw/weather.csv"):
-        w_df = spark.read.csv("data/raw/weather.csv", header=True)
+    w_path = os.path.join(raw_dir, "weather.csv")
+    if os.path.exists(w_path):
+        w_df = spark.read.csv(w_path, header=True)
         profiles.append({
             "dataset": "weather",
             "file": "weather.csv",
@@ -83,8 +104,9 @@ def profile_raw_data(spark):
         })
         
     # Metadata profile
-    if os.path.exists("data/raw/metadata.csv"):
-        m_df = spark.read.csv("data/raw/metadata.csv", header=True)
+    m_path = os.path.join(raw_dir, "metadata.csv")
+    if os.path.exists(m_path):
+        m_df = spark.read.csv(m_path, header=True)
         profiles.append({
             "dataset": "metadata",
             "file": "metadata.csv",
@@ -95,25 +117,42 @@ def profile_raw_data(spark):
         })
         
     report_df = spark.createDataFrame(profiles)
-    os.makedirs("data/lake", exist_ok=True)
-    report_df.write.mode("overwrite").parquet("data/lake/quality_report.parquet")
-    logger.info(f"E1 Complete: Profiled {len(profiles)} datasets into data/lake/quality_report.parquet")
+    os.makedirs(lake_dir, exist_ok=True)
+    report_df.write.mode("overwrite").parquet(os.path.join(lake_dir, "quality_report.parquet"))
+    logger.info(f"E1 Complete: Profiled {len(profiles)} datasets into {lake_dir}/quality_report.parquet")
     return report_df
 
-def clean_metadata(spark):
+def clean_metadata(spark, raw_dir="data/raw", lake_dir="data/lake", target_ids=None):
     """Clean and standardize metadata according to CONTRACT.md"""
-    logger.info("Standardizing metadata...")
-    m_path = "data/raw/metadata.csv"
+    logger.info(f"Standardizing metadata from {raw_dir}...")
+    m_path = os.path.join(raw_dir, "metadata.csv")
     if not os.path.exists(m_path):
         logger.warning(f"Metadata file {m_path} not found.")
-        return
+        return None
         
     df = spark.read.csv(m_path, header=True)
-    # Check if sqm exists, else default
-    if "sqm" not in df.columns:
-        df = df.withColumn("sqm", F.lit(1500.0).cast(DoubleType()))
+    
+    # Filter target buildings if specified
+    if target_ids:
+        df = df.filter(F.col("building_id").isin(list(target_ids)))
+        
+    # Standardize column names if needed
+    col_names = df.columns
+    # Support primaryspaceusage or primary_use
+    if "primaryspaceusage" in col_names:
+        df = df.withColumn("primaryspaceusage", F.col("primaryspaceusage").cast(StringType()))
+    elif "primary_use" in col_names:
+        df = df.withColumn("primaryspaceusage", F.col("primary_use").cast(StringType()))
     else:
+        df = df.withColumn("primaryspaceusage", F.lit("Unknown").cast(StringType()))
+        
+    # Check if sqm exists, else default or compute from sqft
+    if "sqm" in col_names:
         df = df.withColumn("sqm", F.col("sqm").cast(DoubleType()))
+    elif "square_feet" in col_names:
+        df = df.withColumn("sqm", (F.col("square_feet").cast(DoubleType()) * 0.092903))
+    else:
+        df = df.withColumn("sqm", F.lit(1500.0).cast(DoubleType()))
         
     meta_clean = df.select(
         F.col("building_id").cast(StringType()),
@@ -122,26 +161,40 @@ def clean_metadata(spark):
         F.col("sqm")
     ).dropDuplicates(["building_id"])
     
-    meta_clean.write.mode("overwrite").parquet("data/lake/metadata_clean.parquet")
-    logger.info(f"Metadata clean saved: {meta_clean.count()} buildings.")
+    out_path = os.path.join(lake_dir, "metadata_clean.parquet")
+    meta_clean.write.mode("overwrite").parquet(out_path)
+    count = meta_clean.count()
+    logger.info(f"Metadata clean saved to {out_path}: {count} buildings.")
     return meta_clean
 
-def clean_weather(spark):
-    """Clean and forward-fill weather according to CONTRACT.md (E5)"""
-    logger.info("Cleaning weather data...")
-    w_path = "data/raw/weather.csv"
+def clean_weather(spark, raw_dir="data/raw", lake_dir="data/lake"):
+    """Clean and compute relative humidity using Magnus formula according to CONTRACT.md (E5)"""
+    logger.info(f"Cleaning weather data from {raw_dir}...")
+    w_path = os.path.join(raw_dir, "weather.csv")
     if not os.path.exists(w_path):
         logger.warning(f"Weather file {w_path} not found.")
-        return
+        return None
         
     df = spark.read.csv(w_path, header=True)
     df = df.withColumn("ts", F.to_timestamp(F.col("timestamp")))
     df = df.withColumn("airTemperature", F.col("airTemperature").cast(DoubleType()))
     
-    if "rel_humidity" not in df.columns:
-        df = df.withColumn("rel_humidity", F.lit(50.0).cast(DoubleType()))
-    else:
+    # Calculate relative humidity if not present but dewTemperature is present
+    if "rel_humidity" in df.columns:
         df = df.withColumn("rel_humidity", F.col("rel_humidity").cast(DoubleType()))
+    elif "dewTemperature" in df.columns:
+        df = df.withColumn("dewTemperature", F.col("dewTemperature").cast(DoubleType()))
+        # Magnus-Tetens formula: RH = 100 * exp((17.625 * Tdew)/(243.04 + Tdew) - (17.625 * Tair)/(243.04 + Tair))
+        t_air = F.col("airTemperature")
+        t_dew = F.col("dewTemperature")
+        num_dew = 17.625 * t_dew / (243.04 + t_dew)
+        num_air = 17.625 * t_air / (243.04 + t_air)
+        calc_rh = 100.0 * F.exp(num_dew - num_air)
+        # Clamp to [0.0, 100.0]
+        clamped_rh = F.when(calc_rh > 100.0, 100.0).when(calc_rh < 0.0, 0.0).otherwise(calc_rh)
+        df = df.withColumn("rel_humidity", F.when(t_dew.isNull() | t_air.isNull(), F.lit(50.0)).otherwise(clamped_rh))
+    else:
+        df = df.withColumn("rel_humidity", F.lit(50.0).cast(DoubleType()))
         
     weather_clean = df.select(
         F.col("site_id").cast(StringType()),
@@ -150,16 +203,18 @@ def clean_weather(spark):
         F.col("rel_humidity")
     ).dropDuplicates(["site_id", "ts"])
     
-    weather_clean.write.mode("overwrite").parquet("data/lake/weather_clean.parquet")
-    logger.info(f"Weather clean saved: {weather_clean.count()} records.")
+    out_path = os.path.join(lake_dir, "weather_clean.parquet")
+    weather_clean.write.mode("overwrite").parquet(out_path)
+    count = weather_clean.count()
+    logger.info(f"Weather clean saved to {out_path}: {count} records.")
     return weather_clean
 
-def process_meter_file(spark, meter_name, cfg):
+def process_meter_file(spark, meter_name, cfg, raw_dir="data/raw", lake_dir="data/lake", target_ids=None):
     """
     E2 - E8: Unpivot wide CSV, standardize, validate, deduplicate,
     and write to partitioned Parquet lake.
     """
-    csv_path = os.path.join("data/raw", cfg["file"])
+    csv_path = os.path.join(raw_dir, cfg["file"])
     if not os.path.exists(csv_path):
         logger.warning(f"File {csv_path} does not exist. Skipping.")
         return 0, 0
@@ -170,17 +225,26 @@ def process_meter_file(spark, meter_name, cfg):
     # E2: Identify building columns to unpivot
     cols = df.columns
     building_cols = [c for c in cols if c != "timestamp"]
+    
+    # Optimization: Filter down to target building columns before stack/unpivot!
+    if target_ids:
+        building_cols = [c for c in building_cols if c in target_ids]
+        
     if not building_cols:
-        logger.warning(f"No building columns found in {csv_path}.")
+        logger.warning(f"No matching building columns found in {csv_path}.")
         return 0, 0
         
+    logger.info(f"Unpivoting {len(building_cols)} building columns for {meter_name}...")
+    
+    # Select only timestamp + target building columns
+    filtered_df = df.select(["timestamp"] + building_cols)
+    
     # Unpivot wide columns to (timestamp, building_id, reading)
-    # Using stack(k, 'b1', b1, 'b2', b2, ...)
     k = len(building_cols)
     stack_args = ", ".join([f"'{c}', `{c}`" for c in building_cols])
     unpivot_expr = f"stack({k}, {stack_args}) as (building_id, reading)"
     
-    unpivoted_df = df.select(
+    unpivoted_df = filtered_df.select(
         F.to_timestamp(F.col("timestamp")).alias("ts"),
         F.expr(unpivot_expr)
     )
@@ -197,7 +261,7 @@ def process_meter_file(spark, meter_name, cfg):
     )
     
     # E4: Validate
-    # Rejects: negative readings or null timestamps or null building_id
+    # Rejects: negative readings or null timestamps or null building_id or null reading
     valid_cond = (F.col("reading") >= 0.0) & F.col("reading").isNotNull() & F.col("ts").isNotNull()
     valid_df = standard_df.filter(valid_cond)
     rejects_df = standard_df.filter(~valid_cond).withColumn("reject_reason", F.lit("NEGATIVE_OR_NULL"))
@@ -205,15 +269,16 @@ def process_meter_file(spark, meter_name, cfg):
     # Save rejects if any
     rejects_count = rejects_df.count()
     if rejects_count > 0:
-        os.makedirs("data/lake/rejects", exist_ok=True)
-        rejects_df.write.mode("append").parquet(f"data/lake/rejects/{meter_name}")
+        reject_path = os.path.join(lake_dir, "rejects", meter_name)
+        os.makedirs(reject_path, exist_ok=True)
+        rejects_df.write.mode("append").parquet(reject_path)
         logger.warning(f"Recorded {rejects_count} rejected rows for {meter_name}.")
         
     # E6: Deduplicate on building_id + meter_type + ts
     deduped_df = valid_df.dropDuplicates(["building_id", "meter_type", "ts"])
     
     # E8: sortWithinPartitions and write partitioned Parquet
-    lake_path = "data/lake/clean_long"
+    lake_path = os.path.join(lake_dir, "clean_long")
     os.makedirs(lake_path, exist_ok=True)
     
     deduped_df.sortWithinPartitions("ts") \
@@ -226,24 +291,35 @@ def process_meter_file(spark, meter_name, cfg):
     logger.info(f"Finished {meter_name}: {valid_count} clean rows written to {lake_path}.")
     return valid_count, rejects_count
 
-def run_batch_etl():
+def run_batch_etl(use_real=False):
+    if use_real:
+        raw_dir = "data/real_raw"
+        lake_dir = "data/real_lake"
+        target_ids = load_target_building_ids()
+        logger.info(f"Targeting REAL BDG2 data ({len(target_ids)} buildings in subset).")
+    else:
+        raw_dir = "data/raw"
+        lake_dir = "data/lake"
+        target_ids = None
+        logger.info("Targeting MOCK data.")
+        
     spark = get_spark_session()
     spark.sparkContext.setLogLevel("ERROR")
-    logger.info("=== GridSense Batch ETL Pipeline Started ===")
+    logger.info(f"=== GridSense Batch ETL Pipeline Started (Raw: {raw_dir}, Lake: {lake_dir}) ===")
     
     # E1 Profile
-    profile_raw_data(spark)
+    profile_raw_data(spark, raw_dir=raw_dir, lake_dir=lake_dir, target_ids=target_ids)
     
     # Clean Reference Data
-    clean_metadata(spark)
-    clean_weather(spark)
+    clean_metadata(spark, raw_dir=raw_dir, lake_dir=lake_dir, target_ids=target_ids)
+    clean_weather(spark, raw_dir=raw_dir, lake_dir=lake_dir)
     
     # E2 - E8: Process all 8 meter types
     total_valid = 0
     total_rejects = 0
     
     for meter_name, cfg in METER_CONFIGS.items():
-        v, r = process_meter_file(spark, meter_name, cfg)
+        v, r = process_meter_file(spark, meter_name, cfg, raw_dir=raw_dir, lake_dir=lake_dir, target_ids=target_ids)
         total_valid += v
         total_rejects += r
         
@@ -253,4 +329,8 @@ def run_batch_etl():
     spark.stop()
 
 if __name__ == "__main__":
-    run_batch_etl()
+    parser = argparse.ArgumentParser(description="GridSense Batch ETL")
+    parser.add_argument("--real", action="store_true", help="Run ETL on real BDG2 downloaded data in data/real_raw")
+    args = parser.parse_args()
+    run_batch_etl(use_real=args.real)
+

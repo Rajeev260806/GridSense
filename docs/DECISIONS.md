@@ -52,8 +52,6 @@ This document records the architectural, technical, and algorithmic decisions ma
   - *Pros*: Instant smoke tests and reproducible local integration without multi-gigabyte downloads.
   - *Cons*: Statistical distributions are random; full ML evaluation will require the real dataset in later phases.
 
----
-
 ## Decision 6: Irrigation Meter Support via Option A (Lake-Only Extras)
 - **Date**: 2026-10-14
 - **Context**: In BDG2 (1,636 buildings across 19 sites), all 37 irrigation meters reside exclusively at site `Panther`. Panther electricity loggers were offline from January through April 2016, so Panther buildings fail the strict $\ge 95\%$ completeness check on 2016 electricity. However, Panther irrigation meters were active and continuous throughout 2016 (19 buildings have $\ge 95\%$ valid irrigation hours with maximum gaps $\le 8$ hours, and 8 buildings maintain $\ge 95\%$ in both 2016 and 2017 with max gap $\le 6$ hours in 2016).
@@ -61,3 +59,13 @@ This document records the architectural, technical, and algorithmic decisions ma
 - **Trade-offs**:
   - *Pros*: Physical lake tables cover all 8 BDG2 meter types (satisfying multi-meter schema validation and warehouse queries) without corrupting or relaxing the time-series continuity requirements of the 150-building ML forecasting models.
   - *Cons*: Total buildings in the lake (158) exceeds the 150 forecasting building set; forecasting tables and baseline pipelines explicitly filter to the 150-building subset.
+
+---
+
+## Decision 7: Pre-filtering Building Columns Before Unpivot in Batch ETL
+- **Date**: 2026-10-15
+- **Context**: The real BDG2 dataset wide CSV files contain up to 1,579 columns (timestamp + 1,578 building columns in `electricity.csv`). Naively applying Spark's `stack(k, ...)` unpivot expression across all 1,578 columns creates an enormous Catalyst expression tree and forces Spark to process ~27.7 million unused cells (of which >25 million are discarded downstream).
+- **Decision**: In `src/batch_etl.py`, load the target 158 building IDs from `config/ml_subset_150_ids.txt` and `config/lake_extras_irrigation_ids.txt` and project `df.select(["timestamp"] + target_cols)` *prior* to calling `stack(k, ...)`. For electricity, `k` drops from 1,578 down to 152 columns (a >90% reduction in unpivot expression complexity).
+- **Trade-offs**:
+  - *Pros*: Reduces batch ETL execution time from several minutes down to ~58 seconds; keeps peak driver memory below 1.5 GB; avoids Catalyst expression overflow.
+  - *Cons*: Real ETL requires the configuration ID lists to be present; mock ETL continues to unpivot all columns when no target list is supplied.

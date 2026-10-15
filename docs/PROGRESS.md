@@ -72,7 +72,7 @@ This document tracks the live implementation status of the GridSense platform ac
 - [x] **E1**: Profile raw files and save initial `quality_report`.
 - [x] **E2**: Unpivot wide meter files (timestamp + columns per building) to long format (`clean_long`).
 - [x] **E3**: Standardize column names, types, timestamp UTC alignment, and relative humidity.
-- [x] **E4**: Validate readings against physical thresholds and write rejected rows with failure reasons.
+- [x] **E4**: Filter missing readings (empty cells in raw wide CSVs) and physical threshold rejects, recording them in rejects storage (missing readings, not invalid data).
 - [x] **E5**: Impute weather data (forward-fill up to 3 hours with flags); do not zero-fill meter readings.
 - [x] **E6**: Deduplicate records on `building_id + meter_type + ts`.
 - [x] **E7**: Join building metadata on `building_id` and weather readings on `site_id + ts`.
@@ -104,9 +104,12 @@ This document tracks the live implementation status of the GridSense platform ac
 
 ---
 
-### Real BDG2 Data Ingestion & Auditing (Done & Verified: 2026-10-13)
+### Real BDG2 Data Ingestion & Lake Processing (Done & Verified: 2026-10-15)
 - [x] **Automated Downloader (`scripts/download_bdg2.py`)**: Downloaded all 10 real BDG2 files (8 meter types, weather, metadata totaling ~365 MB uncompressed, 53,561,832 wide readings) into isolated directory `data/real_raw/` (Commit `4719704`).
-- [x] **95% Completeness Audit & Balancing**: Scanned 2016 electricity readings across 8,784 calendar hours; enforced strict $\ge 95\%$ ($\ge 8,345 \text{ hrs}$) threshold with balanced site cap ($\le 22$ buildings per site); proved all 150 building IDs are distinct and satisfy $\ge 8,345$ valid hours (min = 8,351 hours for `Gator_other_Cassandra`).
+- [x] **95% Completeness Audit & Balancing**: Scanned 2016 electricity readings across 8,784 calendar hours; enforced strict $\ge 95\%$ ($\ge 8,345 \text{ hrs}$) threshold in 2016 with balanced site cap ($\le 22$ buildings per site); proved all 150 building IDs are distinct and satisfy $\ge 8,345$ valid hours in 2016 only. In 2017, the mean completeness is 92.7% and a few buildings stop recording early; forecast evaluation scores use only buildings with at least 80% of 2017 data (135 buildings).
 - [x] **Persisted ML Subset Configs**: Stored 150 building IDs in `config/ml_subset_150_ids.txt` and audited metadata in `config/ml_subset_150_metadata.csv` (16 sites: Fox 17, Lamb 16, Bull 13, Eagle 13, Rat 12, Hog 12, Bobcat 9, Robin 8, Bear 8, Peacock 8, Moose 7, Wolf 7, Gator 6, Shrew 6, Crow 5, Mouse 3).
 - [x] **Irrigation Option A**: Audited all 37 Panther irrigation meters in `data/real_raw/irrigation.csv`. Identified 8 Panther buildings with $\ge 95\%$ completeness in BOTH 2016 and 2017 with maximum gaps $\le 6$ hours in 2016. Persisted the 8 building IDs in `config/lake_extras_irrigation_ids.txt`. Updated `CONTRACT.md` to define 150 forecasting buildings plus 8 lake-only extras (17 lake sites and 158 total lake buildings out of the 19 BDG2 sites, totaling 5,694,410 raw non-null meter readings counted directly from the BDG2 CSV files).
+- [x] **Real Batch ETL with Column Pre-Filtering (`src/batch_etl.py --real`)**: Implemented target building column pre-filtering before Spark `stack()` unpivot, reducing electricity unpivot expression from 1,578 to 152 columns (>90% reduction in complexity). Cleaned weather using Magnus psychrometric formula ($17.625 / 243.04$). Completed ETL run in 57.8 seconds, generating exactly 5,694,410 clean partitioned Parquet rows in `data/real_lake/clean_long/` and missing readings (empty cells) in `data/real_lake/rejects/`.
+- [x] **Real Lake Verification Suite (`tests/test_real_lake.py`)**: All checks V1–V5 passing 100% (5,694,410 clean rows; 158 distinct buildings; 17 distinct sites; 0 negative or null values; 331,166 weather records with valid relative humidity; baseline_how with 321 series and 53,928 rows).
+- [x] **Water Meter Reconciliation**: Documented that `Bobcat_education_Alissa` has an allocated water column in raw CSV with 0 non-null values in 2016–2017, explaining why raw CSV has 12 columns while clean lake contains 11 active buildings (189,712 readings).
 - [x] **Kafka Replay Producer Scope**: Confirmed producer currently streams `electricity` only; irrigation readings remain in batch lake and warehouse storage.

@@ -5,6 +5,26 @@ The format is based on Keep a Changelog.
 
 ---
 
+## 2026-10-15, Implement Real BDG2 Batch ETL, 2016 Baseline, and Warehouse Views on Real Lake
+- Branch: dev
+- Phase: Phase 2 / Lakehouse Batch Pipeline & Aggregates
+- What changed:
+  - Updated `src/batch_etl.py` to support `--real` flag, loading target building IDs from `config/ml_subset_150_ids.txt` and `config/lake_extras_irrigation_ids.txt` (158 buildings total).
+  - Implemented column pre-filtering before Spark `stack()` unpivot, reducing the wide unpivot from 1,578 building columns down to 152 for electricity (>90% reduction in Catalyst expression complexity).
+  - Aligned relative humidity derivation with CONTRACT.md using the standard Magnus psychrometric formula ($17.625 / 243.04$).
+  - Executed batch ETL across all 8 meter types plus weather and metadata in 57.8 seconds, generating exactly 5,694,410 clean Parquet records in `data/real_lake/clean_long/` partitioned by `meter_type / year / month`.
+  - Built 2016-only `baseline_how` in `src/aggregates.py` restricted to the 150 ML forecasting buildings (excluding extras), generating 321 active meter series (53,928 rows) with all 168 hours of the week represented.
+  - Initialized DuckDB analytical warehouse in `src/duckdb_warehouse.py` (`data/warehouse.duckdb`) pointing views and dimensions to `data/real_lake/`.
+  - Added dedicated verification suite `tests/test_real_lake.py` with checks V1–V5 validating total clean rows (5,694,410), per-meter counts, 158 distinct buildings, 17 distinct sites, zero negative/null values, weather relative humidity bounds, and baseline integrity.
+  - Reconciled meter coverage: documented that `Bobcat_education_Alissa` has 0 non-null values in raw `water.csv` (11 active buildings in clean lake), and 5 secondary meter series at site `Peacock` have no 2016 readings (yielding 321 series in baseline_how vs 326 total series across 2016–2017).
+  - Clarified documentation: the 150 forecasting buildings are audited for $\ge 95\%$ completeness in 2016 only; in 2017 the mean completeness is 92.7% with early stop drop-offs; forecast evaluation scores use only buildings with at least 80% of 2017 data (135 buildings).
+  - Added Decision 7 to `docs/DECISIONS.md` explaining column pre-filtering trade-offs and rationale.
+  - Updated `docs/ARCHITECTURE.md`, `CONTRACT.md`, and `docs/PROGRESS.md`.
+- Files:
+  - Added: `tests/test_real_lake.py`
+  - Modified: `src/batch_etl.py`, `src/aggregates.py`, `src/duckdb_warehouse.py`, `CONTRACT.md`, `docs/ARCHITECTURE.md`, `docs/DECISIONS.md`, `docs/PROGRESS.md`
+- How verified: Executed `tests/smoke_tests.py` (PASS), `tests/test_phase3_member_a.py` (V1–V4 PASS), and `tests/test_real_lake.py` (V1–V5 PASS).
+
 ## 2026-10-14, Add Panther irrigation lake extras and synchronize all documentation with real BDG2 figures
 - Branch: dev
 - Phase: Phase 1 Contract & Pipeline Integration
