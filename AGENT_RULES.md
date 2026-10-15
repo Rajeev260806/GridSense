@@ -136,47 +136,14 @@ Commit messages must be written as clear, plain English sentences without conven
 
 If one piece of work touches unrelated things, split it into separate commits and report each one separately.
 
-### 3.5 Merging `dev` into `main` (only occasionally, and only when stable)
+### 3.5 Merging `dev` into `main` (Remote Merge by User Only)
 
-`main` must always be working code. Merge `dev` into `main` **only when**:
-- A meaningful milestone is reached (for example the end of a phase, or a pipeline that works end to end).
-- All smoke tests and feature tests **pass** on `dev`.
-- The docs are up to date and match the code.
-- The dashboard still starts.
-- There are no uncommitted changes.
-
-**Never merge on your own. Ask me first.** When you think a merge is appropriate, send this report and wait for my approval:
-
-```
-## Ready to merge dev -> main
-
-### What is included since the last merge
-- <list of commits (hash and message)>
-
-### Why now
-- <milestone reached>
-
-### Verification
-- Smoke tests: <pass/fail>
-- Feature tests: <pass/fail>
-- Dashboard starts: <yes/no>
-- Docs up to date: <yes/no>
-
-### Risks
-- <or "none">
-
-### Proposed merge commit message
-merge: <milestone name> (dev -> main)
-
-### Do you approve this merge? (yes / not yet)
-```
-
-After I approve:
-1. `git checkout main`, then `git merge --no-ff dev -m "<approved message>"`.
-2. Re-run the smoke tests on `main` to confirm it works.
-3. Tag milestone merges when I approve (for example `v0.1-phase1`, `v0.2-phase2`).
-4. Switch back to `dev` (`git checkout dev`) and tell me you did.
-5. If the merge causes conflicts or tests fail on `main`, **stop**, tell me, and do not try risky fixes on `main`. Abort with `git merge --abort` if needed.
+- **Workflow Rule (Updated 2026-10-15)**: The tool commits and pushes strictly to the `dev` branch (`git push origin dev`). 
+- **The tool must NEVER merge `dev` into `main` locally, and must NEVER push to `main`.**
+- When a milestone is reached and approved:
+  1. The tool commits on `dev` and pushes `dev` to origin (`git push origin dev`).
+  2. The **USER** merges `dev` into `main` directly on the remote repository (e.g. GitHub PR or remote fast-forward merge).
+  3. The local repository remains on `dev` for subsequent development.
 
 ### 3.6 Forbidden git actions (unless I explicitly order them)
 

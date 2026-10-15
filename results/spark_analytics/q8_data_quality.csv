@@ -1,0 +1,9 @@
+meter_type,total_readings,zero_reading_count,active_reading_count
+chilledwater,1207550,312790,894760
+electricity,2553072,0,2553072
+gas,343836,114301,229535
+hotwater,579955,210643,369312
+irrigation,136941,107778,29163
+solar,51492,17654,33838
+steam,631852,125306,506546
+water,189712,82897,106815

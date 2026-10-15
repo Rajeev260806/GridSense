@@ -113,3 +113,75 @@ This document tracks the live implementation status of the GridSense platform ac
 - [x] **Real Lake Verification Suite (`tests/test_real_lake.py`)**: All checks V1–V5 passing 100% (5,694,410 clean rows; 158 distinct buildings; 17 distinct sites; 0 negative or null values; 331,166 weather records with valid relative humidity; baseline_how with 321 series and 53,928 rows).
 - [x] **Water Meter Reconciliation**: Documented that `Bobcat_education_Alissa` has an allocated water column in raw CSV with 0 non-null values in 2016–2017, explaining why raw CSV has 12 columns while clean lake contains 11 active buildings (189,712 readings).
 - [x] **Kafka Replay Producer Scope**: Confirmed producer currently streams `electricity` only; irrigation readings remain in batch lake and warehouse storage.
+
+---
+
+### Phase 4: Machine Learning Forecasting & Anomaly Detection (Done & Verified: 2026-10-15)
+- [x] **Feature Engineering (`src/forecasting.py`)**: Generated pooled electricity features across the 150 ML subset using DuckDB timestamp interval joins (`ts = lag_ts + INTERVAL X HOUR`) on 2.46M rows (hour, dow, month, airTemperature, rel_humidity, lag_1, lag_24, lag_168).
+- [x] **Model Splits**: Partitioned into Train (Jan–Oct 2016: 1,048,703 rows), Validation (Nov–Dec 2016: 213,628 rows), and Test 2017 (1,197,650 rows across 150 buildings; 1,155,737 rows for 135 buildings with $\ge 80\%$ completeness).
+- [x] **Model Variants Evaluated**:
+  - **Hourly (w/ `lag_1`)**: Linear Regression achieved test $R^2 = 0.9900$, $\text{MAE} = 8.37$, $\text{RMSE} = 29.67$; Random Forest achieved test $R^2 = 0.9816$, $\text{MAE} = 15.42$, $\text{RMSE} = 40.27$.
+  - **Day-Ahead (no `lag_1`)**: Evaluated day-ahead forecasting using only `lag_24`, `lag_168`, calendar, and weather features. Random Forest achieved test $R^2 = 0.9661$, $\text{MAE} = 20.94$, $\text{RMSE} = 54.77$, significantly outperforming the yesterday baseline ($\text{RMSE} = 170.43$).
+- [x] **Model Performance Observations**:
+  - The models with `lag_1` do **not** beat the 1-hour persistence baseline ($\text{MAE} = 7.78$, $\text{RMSE} = 28.21$) due to extreme serial autocorrelation.
+  - Random Forest underperforms Linear Regression on hourly forecasts because of pooled scale differences across buildings ranging from 0.5 kWh to >500 kWh without building ID indicators.
+  - The day-ahead models beat the yesterday baseline on RMSE and R² but **not on MAE** (17.07 for yesterday vs. 20.94 for Random Forest and 21.79 for Linear Regression).
+  - Day-ahead Linear Regression dropped from R² `0.979` on validation to `0.76` on 2017 test data due to instability on a few large-load buildings (not investigated further).
+- [x] **Anomaly Detection (Q3) (`src/anomaly_detector.py`)**: Built stream-static z-score anomaly detector evaluating 2017 observations against the 2016 `baseline_how` profile for the 150 forecasting buildings:
+  - **Batch Job Status**: Implemented as an analytical batch job using DuckDB vectorized processing over Parquet partitions; the streaming version of this join will be integrated into the Spark Structured Streaming pipeline in Phase 5.
+  - **2017 Reading Reconciliation**: Fully reconciled 2,695,828 total clean 2017 lake readings: 17,167 with no baseline row (Peacock secondary meters starting in 2017) + 79,964 skipped for zero/null std (1,578 inactive/flatlined slots in 2016) + 2,598,697 evaluated readings = 2,695,828 (100% exact match).
+  - **Electricity 360k Gap Resolution**: Resolved 0-indexed DuckDB `DAYOFWEEK` Sunday offset (`DAYOFWEEK * 24 + HOUR`), fully evaluating all 1,217,683 electricity readings in 2017 with 0 unjoined and 0 zero-variance slots.
+  - **Threshold Selection & Known Limitation**: Baseline averages 52 weeks without seasonal modeling; at $|z| \ge 3.0$ alert rate is 10.965% due to seasonal swings. Selected default threshold **$|z| \ge 13.0$** flagging 25,656 alerts (**0.987%**, under 1%), isolating true physical anomalies and equipment surges.
+  - **Top Alert Buildings**: Wolf_education_Bobby (1,971 alerts), Bobcat_other_Timothy (1,882 alerts), Wolf_assembly_Sallie (1,547 alerts).
+  - **Verification**: Hand recomputation test in `tests/test_anomaly_detector.py` verified 5 random samples match expected z-scores within $< 10^{-4}$.
+
+---
+
+### Phase 5: Production Replay & Real-Time Streaming Pipeline (In Progress: 2026-10-15)
+- [x] **Step A (Infrastructure Startup & Regression Verification)**:
+  - Started Kafka (9092) and HBase (9090, 16010, 2181) via Docker Compose.
+  - Re-verified smoke test 3 (Kafka produce/consume 10 msgs: PASS) and smoke test 5 (HBase create/put/get: PASS).
+  - Re-verified `tests/test_phase3_member_b.py` checks V5 (segregation: PASS), V6 (HBase `meter_daily` cells: PASS), and V7 (HBase `site_window_metrics` rows: PASS).
+- [x] **Step B (1-Week June 2017 Production Benchmark & Stream Anomaly Detection)**:
+  - Replayed June 5–11, 2017 electricity data (23,663 clean readings across 141 active buildings) via `src/producer_phase5.py` into Kafka topic `energy_readings` with seeded faults (5 corrupt JSON, 5 negative, 5 null, 5 missing timestamps, 10 duplicates, 5 late events; total 23,698 events at 7,110.2 events/sec).
+  - Implemented stream-static join against `baseline_how` inside `src/streaming_pipeline.py` using Spark's hour-of-week formula and configurable default threshold $|z| \ge 13.0$.
+  - Sunk real-time alerts to HBase table `alerts` using reverse-timestamp row key (`rev(t)|building_id`).
+  - Cross-verified: 20 dead-letter events segregated, 0 duplicates in cold storage (23,668 valid events exact match), 987 `meter_daily` rows (141 buildings × 7 days exact match), 2,595 `site_window_metrics` rows, and **exactly 177 HBase alerts matching the batch detector 1-to-1**.
+  - Measured streaming pipeline throughput at **~1,050 events/sec**.
+- [x] **Step C (1-Month June 2017 Production Benchmark Replay)**:
+  - Replayed entire month of June 2017 (101,265 clean lake readings across 143 active buildings in the 150 ML subset) via `src/producer_phase5.py` into Kafka topic `energy_readings` with proportional fault injection (20 corrupt JSON, 20 negative, 20 null, 20 missing timestamps, 40 duplicates, 20 late events; total 101,405 events produced at 7,865.7 events/sec in 12.89s).
+  - Processed in PySpark Structured Streaming pipeline across 7 micro-batches in ~59s active processing (~1,718.7 events/sec).
+  - Verified exact equalities and reconciliations:
+    - Dead-letter: exactly **80 records** (100% of invalid events segregated).
+    - Duplicates dropped: exactly **40 dropped** (0 duplicates in cold storage).
+    - Cold storage valid events: exactly **101,285 records** (101,265 clean + 20 late events, 100% distinct `event_id`s).
+    - HBase `meter_daily`: exactly **4,251 rows** ($138 \times 30 + 3 \times 29 + 2 \times 12 = 4,251$ building-days).
+    - HBase `site_window_metrics`: **10,837 rows** (6h window / 1h slide).
+    - HBase `alerts`: exactly **808 alerts** (exact 1-to-1 match with batch anomaly detector for June 2017).
+
+---
+
+### Phase 6: Analytics, Dashboard Finishing & Course Compliance (In Progress: 2026-10-15)
+- [x] **Spark SQL Real Lake Analytics (`src/spark_sql_analyses.py`)**:
+  - Executed all 8 analytical queries across 5,694,410 clean Parquet lake rows in `data/real_lake/`.
+  - Saved outputs to `results/spark_analytics/` (`q1_top_consuming.csv`, `q1_meter_summary.csv`, `q2_hourly_load_curve.csv` through `q8_data_quality.csv` and `spark_sql_summary.md`).
+  - **Query 1 (Top Single Readings per Meter Type)**: Mapped 10 largest single readings per meter type. Documented that the 44.48-billion total in chilled water (led by `Eagle_education_Peter` with 44,476,410,000 units across 17,544 hours, averaging ~2.53M per hour) is likely a unit or scaling issue in the source data, not verified, and `Eagle_education_Peter` is excluded from chilled water comparisons. Reported strictly per meter type without summing across disparate types.
+  - **Query 3 (Weekend vs Weekday)**: Updated wording to "slightly higher" (192.05 kWh weekday vs 168.20 kWh weekend, +14.2% delta).
+  - **Query 4 (Temperature Correlations)**: Quantified Pearson correlation numbers: temperature against chilled water exhibits strong positive correlation (mean $r = +0.6580$, median $r = +0.7107$, up to $+0.9277$) due to HVAC cooling, while temperature against electricity exhibits weak positive correlation (mean $r = +0.1053$, median $r = +0.0836$) due to weather-insensitive baseloads.
+  - **Query 5 (EUI Audit & Screening)**: Top EUI building is `Robin_education_Audrea` (Education) with floor area of 2,584.0 m², two-year cumulative (2016 plus 2017) EUI of 1,947.52 kWh/m², and annual EUI of 973.76 kWh/m²/yr. Screening verified 0 buildings with floor area under 100 m² (fleet minimum is 129.7 m²), and exactly 0 buildings with annual EUI > 1,000 kWh/m²/yr (`Robin_education_Audrea` is 973.76 kWh/m²/yr; `Gator_assembly_Blanca` is 722.97 kWh/m²/yr). High EUI values described as unverified, possibly wrong floor area or specialized loads, not as confirmed baselines.
+  - Cross-verified per-meter totals against DuckDB: 0.0000 discrepancy across all 8 meter types on 5.69M rows.
+- [x] **Spark Core RDD Pipeline Demonstration (`src/rdd_pipeline.py`)**:
+  - Executed RDD primitives over real lake electricity data (2.55M rows across 152 buildings).
+  - Verified all syllabus primitives: `textFile`, `filter`, `map`, `flatMap`, `reduceByKey`, `aggregateByKey`, `distinct`, `sortBy`, `takeOrdered`, `broadcast`, `join`, `reduce`, `accumulator`, `cache`, `toDebugString`.
+  - Output saved to `results/spark_analytics/rdd_primitives_output.txt`.
+- [x] **Streamlit Unified Mission Control Dashboard (`src/dashboard.py`)**:
+  - **Dynamic ML Forecasting**: Updated `src/forecasting.py` to write evaluation metrics to `results/forecast_scores.csv`. The dashboard loads this file directly with split filtering and zero typed-in numbers. Verified metrics: Persistence $R^2 = 0.9910$, Yesterday baseline $R^2 = 0.6714$, Day-Ahead Linear Regression $\text{RMSE} = 144.87$ ($R^2 = 0.7625$), Day-Ahead Random Forest $\text{RMSE} = 54.77$ ($R^2 = 0.9661$).
+  - **Dynamic Anomaly Distribution & Reconciled Alert Rates**: Tab 1 queries `data/real_lake/alerts_history/*/*/*.parquet` dynamically via DuckDB, computing alert rates using evaluated readings from the 2017 reconciliation table: electricity 0.976%, chilled water 0.733%, gas 2.651%, water 2.781%, solar 11.762%, hot water 0.094%, steam 0.024% (Total: 25,656 alerts across 2,598,697 readings = 0.987%).
+  - Integrated live HBase `alerts` (reverse-timestamp scans) and `site_window_metrics` (10,837 rows).
+  - Updated Tab 4 Spark SQL queries with the new Query 1 top single readings, chilled water unit discrepancy analysis, "slightly higher" Query 3 wording, Query 4 temperature correlations, and Query 5 two-year cumulative / annual EUI screening.
+- [x] **Course Compliance Matrix (`docs/COMPLIANCE.md`)**:
+  - Created comprehensive mapping between every requirement in `Lab Package_Instructions.docx.md` and repo implementation files.
+  - Recorded workflow change: tool commits and pushes to dev only; user merges dev into main on remote repository. Full-year 2017 replay scheduled next.
+
+
+

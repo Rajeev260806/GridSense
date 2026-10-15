@@ -1,0 +1,41 @@
+# Spark Core RDD Transformations & Actions - Real Lake Execution
+
+1. textFile: Loaded 150 building IDs from config/ml_subset_150_ids.txt (First: 'Robin_lodging_Armand')
+2. Parquet to RDD: Loaded 2,553,072 electricity rows from data/real_lake\clean_long\meter_type=electricity
+3. cache & filter: Cached 2,553,072 valid reading pairs in memory.
+4. flatMap: First 4 tags: [('Bear_education_Bonita', 'Base'), ('Base', 1), ('Bear_education_Bonita', 'Base'), ('Base', 1)]
+5. reduceByKey: Computed total energy across 152 distinct buildings.
+6. aggregateByKey (Sum, Count, Mean kWh): Sample 3: [('Bear_education_Bonita', (3252.53, 17336, 0.19)), ('Bear_education_Sharon', (1968074.29, 17538, 112.22)), ('Bear_parking_Bruce', (734091.15, 17412, 42.16))]
+7. distinct: Verified 152 unique building series.
+8. takeOrdered (Top 5 Consuming Buildings kWh): [('Eagle_education_Peter', 27069463.367300108), ('Bull_education_Dottie', 23302650.0), ('Moose_education_Abbie', 21869330.629500095), ('Moose_education_Gladys', 19517811.045499973), ('Hog_education_Casandra', 18935196.329999972)]
+9. broadcast variable joined cost calculation: Sample 3: [('Bear_education_Bonita', 357.78), ('Bear_education_Sharon', 216488.17), ('Bear_parking_Bruce', 80750.03)]
+10. join (with real metadata): Sample 3: [('Bear_education_Bonita', {'usage': 'Education', 'total_kwh': 3252.53}), ('Bobcat_assembly_Billy', {'usage': 'Entertainment/public assembly', 'total_kwh': 2051164.56}), ('Bobcat_office_Nikita', {'usage': 'Office', 'total_kwh': 632826.82})]
+11. reduce action (Fleet Total Electricity kWh): 472,868,783.86 kWh
+12. Accumulator (Zero readings flagged): 0
+13. RDD Lineage DAG (toDebugString):
+(3) PythonRDD[50] at RDD at PythonRDD.scala:53 []
+ |  MapPartitionsRDD[47] at mapPartitions at PythonRDD.scala:160 []
+ |  ShuffledRDD[46] at partitionBy at NativeMethodAccessorImpl.java:0 []
+ +-(3) PairwiseRDD[45] at join at D:\GridSense\src\rdd_pipeline.py:143 []
+    |  PythonRDD[44] at join at D:\GridSense\src\rdd_pipeline.py:143 []
+    |  UnionRDD[43] at union at NativeMethodAccessorImpl.java:0 []
+    |  PythonRDD[41] at RDD at PythonRDD.scala:53 []
+    |  MapPartitionsRDD[19] at mapPartitions at PythonRDD.scala:160 []
+    |  ShuffledRDD[18] at partitionBy at NativeMethodAccessorImpl.java:0 []
+    +-(2) PairwiseRDD[17] at reduceByKey at D:\GridSense\src\rdd_pipeline.py:103 []
+       |  PythonRDD[16] at reduceByKey at D:\GridSense\src\rdd_pipeline.py:103 []
+       |  PythonRDD[13] at RDD at PythonRDD.scala:53 []
+       |      CachedPartitions: 2; MemorySize: 13.6 MiB; DiskSize: 0.0 B
+       |  MapPartitionsRDD[11] at javaToPython at NativeMethodAccessorImpl.java:0 []
+       |  MapPartitionsRDD[10] at javaToPython at NativeMethodAccessorImpl.java:0 []
+       |  SQLExecutionRDD[9] at javaToPython at NativeMethodAccessorImpl.java:0 []
+       |  MapPartitionsRDD[8] at javaToPython at NativeMethodAccessorImpl.java:0 []
+       |  MapPartitionsRDD[7] at javaToPython at NativeMethodAccessorImpl.java:0 []
+       |  FileScanRDD[6] at javaToPython at NativeMethodAccessorImpl.java:0 []
+    |  PythonRDD[42] at RDD at PythonRDD.scala:53 []
+    |  MapPartitionsRDD[40] at javaToPython at NativeMethodAccessorImpl.java:0 []
+    |  MapPartitionsRDD[39] at javaToPython at NativeMethodAccessorImpl.java:0 []
+    |  SQLExecutionRDD[38] at javaToPython at NativeMethodAccessorImpl.java:0 []
+    |  MapPartitionsRDD[37] at javaToPython at NativeMethodAccessorImpl.java:0 []
+    |  MapPartitionsRDD[36] at javaToPython at NativeMethodAccessorImpl.java:0 []
+    |  FileScanRDD[35] at javaToPython at NativeMethodAccessorImpl.java:0 []

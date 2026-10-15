@@ -125,7 +125,7 @@ def run_real_lake_verification():
     
     sample_expected = con.execute(f"""
         SELECT 
-            CAST((DAYOFWEEK(ts) - 1) * 24 + HOUR(ts) AS INTEGER) AS how,
+            CAST(DAYOFWEEK(ts) * 24 + HOUR(ts) AS INTEGER) AS how,
             ROUND(AVG(reading), 4) AS avg_reading,
             ROUND(COALESCE(STDDEV_SAMP(reading), 0.0), 4) AS std_reading
         FROM read_parquet('{parquet_pattern}', hive_partitioning=1)

@@ -69,3 +69,13 @@ This document records the architectural, technical, and algorithmic decisions ma
 - **Trade-offs**:
   - *Pros*: Reduces batch ETL execution time from several minutes down to ~58 seconds; keeps peak driver memory below 1.5 GB; avoids Catalyst expression overflow.
   - *Cons*: Real ETL requires the configuration ID lists to be present; mock ETL continues to unpivot all columns when no target list is supplied.
+
+---
+
+## Decision 8: Git Remote Integration Workflow — Dev Branch Commits and Remote Merge by User
+- **Date**: 2026-10-15
+- **Context**: The development and production deployment lifecycle previously permitted local fast-forward merges into `main` after milestone approvals. To maintain strict isolation of the production `main` branch, ensure thorough remote review, and prevent local branch divergence, the workflow requires formal separation of privileges.
+- **Decision**: The automated agent/tool commits and pushes strictly to the `dev` branch (`git push origin dev`). The tool must never merge `dev` into `main` locally, nor push to `main`. The user reviews changes on the remote repository and executes the merge of `dev` into `main` directly on the remote host (e.g., GitHub PR or merge button).
+- **Trade-offs**:
+  - *Pros*: Zero risk of accidental or unverified changes reaching `main`; human review gate before production promotion; clean remote audit trail.
+  - *Cons*: Requires manual user action on the remote host to complete production release merges.

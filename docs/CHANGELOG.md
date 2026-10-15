@@ -5,6 +5,88 @@ The format is based on Keep a Changelog.
 
 ---
 
+## 2026-10-15, Implement Phase 6 Spark Real Lake Analytics, RDD Primitives, Dynamic Dashboard, and Compliance Matrix
+- Branch: dev
+- Phase: Phase 6 / Analytics, Dashboard Finishing & Course Compliance
+- What changed:
+  - Updated `src/forecasting.py` to save evaluated model and baseline metrics to `results/forecast_scores.csv` with zero typed-in numbers. Verified metrics: Persistence $R^2 = 0.9910$, Yesterday baseline $R^2 = 0.6714$, Day-Ahead Linear Regression $\text{RMSE} = 144.87$ ($R^2 = 0.7625$), Day-Ahead Random Forest $\text{RMSE} = 54.77$ ($R^2 = 0.9661$).
+  - Enhanced Streamlit Mission Control (`src/dashboard.py`) to dynamically query `data/real_lake/alerts_history/` and `results/forecast_scores.csv` with no hardcoded figures:
+    - Tab 1: Rendered audited 2017 alert breakdown dynamically with reconciled alert rates (electricity 0.976%, chilled water 0.733%, gas 2.651%, water 2.781%, solar 11.762%, hot water 0.094%, steam 0.024%; Total: 25,656 alerts).
+    - Tab 3: Dynamically loaded forecasting scores with split selector.
+  - Enhanced `src/spark_sql_analyses.py` and regenerated `results/spark_analytics/`:
+    - Query 1: Mapped top 10 single readings per meter type and confirmed that the 44.48-billion chilled water total is likely a unit or scaling issue in the source data, not verified, and `Eagle_education_Peter` is excluded from chilled water comparisons; reported strictly per meter type without summing across types.
+    - Query 3: Updated wording to "slightly higher" (192.05 kWh weekday vs 168.20 kWh weekend, +14.2% delta).
+    - Query 4: Quantified temperature correlations for chilled water (+0.6580 per-building average, +0.7107 median, up to +0.9277) and electricity (+0.1053 per-building average, +0.0836 median).
+    - Query 5: Showed floor area for top EUI building (`Robin_education_Audrea`, 2,584.0 m², 2-year cumulative EUI 1,947.52 kWh/m², annual EUI 973.76 kWh/m²/yr), verified quality flags (0 buildings with area < 100 m²; exactly 0 buildings with annual EUI > 1,000 kWh/m²/yr), and described high values as unverified, possibly wrong floor area or specialized loads.
+    - Cross-verified per-meter totals against DuckDB with 0.0000 discrepancy across 5.69M rows.
+  - Demonstrated all syllabus Spark Core RDD primitives on 2.55M rows via `src/rdd_pipeline.py`.
+  - Authored comprehensive compliance checklist in `docs/COMPLIANCE.md` mapping all requirements in `Lab Package_Instructions.docx.md`.
+  - Updated `AGENT_RULES.md` and `docs/DECISIONS.md` (Decision 8) recording workflow change: tool commits and pushes to dev only; user merges dev into main on remote.
+- Files:
+  - Added: `docs/COMPLIANCE.md`, `results/forecast_scores.csv`, `results/spark_analytics/*`
+  - Modified: `src/forecasting.py`, `src/spark_sql_analyses.py`, `src/rdd_pipeline.py`, `src/dashboard.py`, `docs/PROGRESS.md`, `docs/CHANGELOG.md`, `docs/DECISIONS.md`, `AGENT_RULES.md`
+- How verified: Executed `src/spark_sql_analyses.py` (0.0000 diff with DuckDB), executed `src/rdd_pipeline.py` (fleet total 472,868,783.86 kWh), ran `src/forecasting.py`, and verified Streamlit dashboard on port 8501.
+
+## 2026-10-15, Implement Phase 5 Step C 1-Month (June 2017) Production Streaming Replay Benchmark
+- Branch: dev
+- Phase: Phase 5 / Production Replay & Real-Time Streaming
+- What changed:
+  - Enhanced `src/producer_phase5.py` to support arbitrary date intervals via CLI (`--start`, `--end`, `--seed`), reading from `clean_long/meter_type=electricity/year=2017/*/*.parquet`, and scaling fault injection proportionally for monthly replays.
+  - Optimized `src/streaming_pipeline.py` with `maxOffsetsPerTrigger=15000` and concurrent await loop for high-throughput micro-batch processing.
+  - Executed 1-month (June 2017) production replay through Kafka and Spark Streaming with 101,405 total messages (101,265 clean + 80 invalid + 40 duplicates + 20 late events).
+  - Cross-verified: 80 dead-letter events segregated, 40 duplicates dropped, 101,285 cold storage valid events (100% unique), 4,251 `meter_daily` rows (138 bldgs × 30d + 3 bldgs × 29d + 2 bldgs × 12d), 10,837 `site_window_metrics` rows, and **exactly 808 HBase alerts matching the batch detector for June 2017 1-to-1**.
+  - Measured throughput: Kafka producer achieved 7,865.7 events/sec; PySpark Structured Streaming consumer achieved ~1,718.7 events/sec across 7 micro-batches.
+  - Updated documentation in `docs/phases/phase-5-streaming.md` and `docs/PROGRESS.md`.
+- Files:
+  - Modified: `src/producer_phase5.py`, `src/streaming_pipeline.py`, `docs/phases/phase-5-streaming.md`, `docs/PROGRESS.md`
+- How verified: Executed 1-month replay benchmark; audited DuckDB cold storage, dead-letter, and HBase tables (`meter_daily`, `site_window_metrics`, `alerts`); confirmed 100% exact equality and reconciliation.
+
+## 2026-10-15, Implement Phase 5 Step B 1-Week Production Streaming Replay and Real-Time Anomaly Detection
+- Branch: dev
+- Phase: Phase 5 / Production Replay & Real-Time Streaming
+- What changed:
+  - Created `src/producer_phase5.py` replaying one week of 2017 electricity readings (June 5–11, 2017; 23,663 clean readings across 141 active buildings in the 150-building subset) into Kafka topic `energy_readings` with injected streaming faults (5 corrupt JSON, 5 negative readings, 5 null readings, 5 missing timestamps, 10 duplicate events, 5 late events; total 23,698 events).
+  - Enhanced `src/streaming_pipeline.py` with stream-static join against 2016 `baseline_how`, computing z-scores in near-real-time using Spark's hour-of-week formula and default threshold $|z| \ge 13.0$, and sinking alerts to HBase table `alerts` using reverse-timestamp row key (`rev(t)|building_id`).
+  - Implemented dynamic site extraction (`building_id.split('_')[0]`) for 6h sliding window / 1h slide aggregations in HBase `site_window_metrics`.
+  - Cross-verified: 20 dead-letter events segregated, 0 duplicates in cold storage (23,668 valid events exact match), 987 `meter_daily` rows (141 buildings × 7 days exact match), 2,595 `site_window_metrics` rows, and **exactly 177 HBase alerts matching the batch anomaly detector 1-to-1**.
+  - Measured throughput: Kafka producer achieved 7,110.2 events/sec; PySpark Structured Streaming consumer achieved ~1,050 events/sec.
+  - Added documentation in `docs/phases/phase-5-streaming.md` and updated `docs/PROGRESS.md`.
+- Files:
+  - Added: `src/producer_phase5.py`, `docs/phases/phase-5-streaming.md`
+  - Modified: `src/streaming_pipeline.py`, `docs/PROGRESS.md`
+- How verified: Executed `src/producer_phase5.py` and `src/streaming_pipeline.py`; verified HBase `alerts` (177 rows), `meter_daily` (987 rows), `site_window_metrics` (2,595 rows), cold storage (23,668 valid, 0 dups), and dead-letter (20 invalid).
+
+## 2026-10-15, Implement Phase 4 Q3 Z-Score Anomaly Detector Against Baseline Hour-of-Week
+- Branch: dev
+- Phase: Phase 4 / Stream-Static Anomaly Detection
+- What changed:
+  - Created `src/anomaly_detector.py` implementing an analytical batch job for stream-static z-score anomaly detection against 2016 `baseline_how` profiles for the 150 ML forecasting buildings, evaluated exclusively on 2017 observations to prevent data leakage (the streaming version of this join will be integrated into Spark Streaming in Phase 5).
+  - Fully reconciled 2017 lake readings (2,695,828 total clean): 17,167 with no baseline row (Peacock secondary meters starting in 2017) + 79,964 skipped for zero/null std (1,578 inactive slots in 2016 across 17 secondary series) + 2,598,697 evaluated readings = 2,695,828.
+  - Resolved 0-indexed DuckDB `DAYOFWEEK` Sunday offset (`DAYOFWEEK * 24 + HOUR`), fully evaluating all 1,217,683 electricity readings in 2017 with 0 unjoined and 0 zero-variance slots (explaining the earlier ~360k gap caused by negative Sunday HOW indices).
+  - Documented known limitation that the hour-of-week profile ignores seasonality; evaluated alert rates across candidate thresholds ($|z| \in [3, 4, 5, 6, 13]$) and selected default threshold $|z| \ge 13.0$ flagging 25,656 alerts (0.987%, under 1%) to filter out seasonal drift and isolate true equipment anomalies.
+  - Added verification test in `tests/test_anomaly_detector.py` recomputing z-scores by hand for 5 random readings and asserting exact match with detector output ($< 10^{-4}$).
+  - Persisted partitioned alerts history to `data/real_lake/alerts_history/` by `meter_type` and `year` in 1.35 seconds.
+  - Updated `docs/phases/phase-4-forecasting.md` and `docs/PROGRESS.md`.
+- Files:
+  - Added: `src/anomaly_detector.py`, `tests/test_anomaly_detector.py`
+  - Modified: `docs/phases/phase-4-forecasting.md`, `docs/PROGRESS.md`, `tests/test_real_lake.py`
+- How verified: Executed `src/anomaly_detector.py` scoring 2.60M readings in 1.42s; verified exact mathematical reconciliation; verified top 10 buildings; passed `tests/test_anomaly_detector.py` (PASS), `tests/test_real_lake.py` (V1–V5 PASS), and `tests/test_phase3_member_a.py` (V1–V4 PASS).
+
+
+## 2026-10-15, Implement Phase 4 Machine Learning Forecasting and Day-Ahead Variant
+- Branch: dev
+- Phase: Phase 4 / Machine Learning Forecasting
+- What changed:
+  - Created single self-contained script `src/forecasting.py` for pooled electricity forecasting across the 150 ML subset.
+  - Implemented timestamp temporal joins (`ts = lag_ts + INTERVAL X HOUR`) in DuckDB to produce `features_electricity.parquet` (2.46M rows) with calendar (`hour`, `dow`, `month`), weather (`airTemperature`, `rel_humidity`), and lag features (`lag_1`, `lag_24`, `lag_168`).
+  - Evaluated both hourly models (with `lag_1`) and day-ahead variants (excluding `lag_1`, using only `lag_24`, `lag_168`, calendar, and weather features) using PySpark ML `LinearRegression` and `RandomForestRegressor`.
+  - Documented findings: models with `lag_1` do not beat the 1-hour persistence baseline due to serial autocorrelation; Random Forest underperforms Linear Regression on hourly forecasts due to pooled scale variance across buildings; day-ahead models beat the yesterday baseline on RMSE and R² but not on MAE (17.07 for yesterday vs 20.94 for Random Forest and 21.79 for Linear Regression); day-ahead Linear Regression dropped from R² 0.979 on validation to 0.76 on 2017 due to instability on a few large-load buildings (not investigated further).
+  - Added comprehensive Phase 4 documentation in `docs/phases/phase-4-forecasting.md` and updated `docs/PROGRESS.md`.
+- Files:
+  - Added: `src/forecasting.py`, `docs/phases/phase-4-forecasting.md`
+  - Modified: `docs/PROGRESS.md`
+- How verified: Executed `src/forecasting.py` in 92.7 seconds across 2.46M records; verified evaluations across Train (1,048,703), Val (213,628), Test 2017 (1,197,650), and Test >=80% (1,155,737).
+
 ## 2026-10-15, Implement Real BDG2 Batch ETL, 2016 Baseline, and Warehouse Views on Real Lake
 - Branch: dev
 - Phase: Phase 2 / Lakehouse Batch Pipeline & Aggregates
