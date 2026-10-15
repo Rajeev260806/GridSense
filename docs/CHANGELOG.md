@@ -5,6 +5,23 @@ The format is based on Keep a Changelog.
 
 ---
 
+## 2026-10-15, Implement Phase 4 Q3 Z-Score Anomaly Detector Against Baseline Hour-of-Week
+- Branch: dev
+- Phase: Phase 4 / Stream-Static Anomaly Detection
+- What changed:
+  - Created `src/anomaly_detector.py` implementing an analytical batch job for stream-static z-score anomaly detection against 2016 `baseline_how` profiles for the 150 ML forecasting buildings, evaluated exclusively on 2017 observations to prevent data leakage (the streaming version of this join will be integrated into Spark Streaming in Phase 5).
+  - Fully reconciled 2017 lake readings (2,695,828 total clean): 17,167 with no baseline row (Peacock secondary meters starting in 2017) + 79,964 skipped for zero/null std (1,578 inactive slots in 2016 across 17 secondary series) + 2,598,697 evaluated readings = 2,695,828.
+  - Resolved 0-indexed DuckDB `DAYOFWEEK` Sunday offset (`DAYOFWEEK * 24 + HOUR`), fully evaluating all 1,217,683 electricity readings in 2017 with 0 unjoined and 0 zero-variance slots (explaining the earlier ~360k gap caused by negative Sunday HOW indices).
+  - Documented known limitation that the hour-of-week profile ignores seasonality; evaluated alert rates across candidate thresholds ($|z| \in [3, 4, 5, 6, 13]$) and selected default threshold $|z| \ge 13.0$ flagging 25,656 alerts (0.987%, under 1%) to filter out seasonal drift and isolate true equipment anomalies.
+  - Added verification test in `tests/test_anomaly_detector.py` recomputing z-scores by hand for 5 random readings and asserting exact match with detector output ($< 10^{-4}$).
+  - Persisted partitioned alerts history to `data/real_lake/alerts_history/` by `meter_type` and `year` in 1.35 seconds.
+  - Updated `docs/phases/phase-4-forecasting.md` and `docs/PROGRESS.md`.
+- Files:
+  - Added: `src/anomaly_detector.py`, `tests/test_anomaly_detector.py`
+  - Modified: `docs/phases/phase-4-forecasting.md`, `docs/PROGRESS.md`, `tests/test_real_lake.py`
+- How verified: Executed `src/anomaly_detector.py` scoring 2.60M readings in 1.42s; verified exact mathematical reconciliation; verified top 10 buildings; passed `tests/test_anomaly_detector.py` (PASS), `tests/test_real_lake.py` (V1–V5 PASS), and `tests/test_phase3_member_a.py` (V1–V4 PASS).
+
+
 ## 2026-10-15, Implement Phase 4 Machine Learning Forecasting and Day-Ahead Variant
 - Branch: dev
 - Phase: Phase 4 / Machine Learning Forecasting
