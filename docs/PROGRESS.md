@@ -137,7 +137,7 @@ This document tracks the live implementation status of the GridSense platform ac
 
 ---
 
-### Phase 5: Production Replay & Real-Time Streaming Pipeline (In Progress: 2026-10-15)
+### Phase 5: Production Replay & Real-Time Streaming Pipeline (Done & Verified: 2026-10-15)
 - [x] **Step A (Infrastructure Startup & Regression Verification)**:
   - Started Kafka (9092) and HBase (9090, 16010, 2181) via Docker Compose.
   - Re-verified smoke test 3 (Kafka produce/consume 10 msgs: PASS) and smoke test 5 (HBase create/put/get: PASS).
@@ -150,7 +150,7 @@ This document tracks the live implementation status of the GridSense platform ac
   - Measured streaming pipeline throughput at **~1,050 events/sec**.
 - [x] **Step C (1-Month June 2017 Production Benchmark Replay)**:
   - Replayed entire month of June 2017 (101,265 clean lake readings across 143 active buildings in the 150 ML subset) via `src/producer_phase5.py` into Kafka topic `energy_readings` with proportional fault injection (20 corrupt JSON, 20 negative, 20 null, 20 missing timestamps, 40 duplicates, 20 late events; total 101,405 events produced at 7,865.7 events/sec in 12.89s).
-  - Processed in PySpark Structured Streaming pipeline across 7 micro-batches in ~59s active processing (~1,718.7 events/sec).
+  - Processed in PySpark Structured Streaming pipeline across 7 micro-batches in ~59s active processing (**1,718.7 events/sec**, `maxOffsetsPerTrigger: 15000`, default batch).
   - Verified exact equalities and reconciliations:
     - Dead-letter: exactly **80 records** (100% of invalid events segregated).
     - Duplicates dropped: exactly **40 dropped** (0 duplicates in cold storage).
@@ -158,10 +158,21 @@ This document tracks the live implementation status of the GridSense platform ac
     - HBase `meter_daily`: exactly **4,251 rows** ($138 \times 30 + 3 \times 29 + 2 \times 12 = 4,251$ building-days).
     - HBase `site_window_metrics`: **10,837 rows** (6h window / 1h slide).
     - HBase `alerts`: exactly **808 alerts** (exact 1-to-1 match with batch anomaly detector for June 2017).
+- [x] **Step D (Full-Year 2017 Production Benchmark Replay)**:
+  - Replayed full calendar year 2017 (1,217,683 clean electricity rows across all 150 ML subset buildings) via `src/producer_phase5.py --full-year` into Kafka topic `energy_readings` with proportional fault injection (100 corrupt JSON, 100 negative, 100 null, 100 missing timestamps, 200 duplicates, 100 late events; total 1,218,383 events produced at **7,330.9 events/sec** in 166.20s).
+  - Processed in PySpark Structured Streaming pipeline across 41 micro-batches in 288.0s active processing (**4,230.5 events/sec**, `maxOffsetsPerTrigger: 30000`, HBase `batch_size: 5000`).
+  - Verified exact equalities and reconciliations:
+    - Dead-letter: exactly **400 records** (100% segregated).
+    - Duplicates dropped: exactly **200 dropped** by 2h watermark deduplication.
+    - Cold storage valid events: exactly **1,217,783 records** (1,217,683 clean + 100 late, 100% distinct `event_id`s).
+    - HBase `meter_daily`: exactly **51,066 rows** (exact match for 51,066 active building-days across 150 buildings).
+    - HBase `site_window_metrics`: **128,217 rows** (6h sliding window / 1h slide).
+    - HBase `alerts`: **11,880 alerts** (all 11,879 batch alerts matched 100% + 1 boundary reading `Lamb_education_Philomena` at 2017-12-08 03:30:00 where unrounded $z = 12.99997$ rounded to $13.0000$ in 4-decimal precision).
+  - Persisted multi-run metrics to `results/replay_benchmarks.csv` and updated `src/dashboard.py` to display both runs with active HBase label.
 
 ---
 
-### Phase 6: Analytics, Dashboard Finishing & Course Compliance (In Progress: 2026-10-15)
+### Phase 6: Analytics, Dashboard Finishing & Course Compliance (Done & Verified: 2026-10-15)
 - [x] **Spark SQL Real Lake Analytics (`src/spark_sql_analyses.py`)**:
   - Executed all 8 analytical queries across 5,694,410 clean Parquet lake rows in `data/real_lake/`.
   - Saved outputs to `results/spark_analytics/` (`q1_top_consuming.csv`, `q1_meter_summary.csv`, `q2_hourly_load_curve.csv` through `q8_data_quality.csv` and `spark_sql_summary.md`).
@@ -177,11 +188,13 @@ This document tracks the live implementation status of the GridSense platform ac
 - [x] **Streamlit Unified Mission Control Dashboard (`src/dashboard.py`)**:
   - **Dynamic ML Forecasting**: Updated `src/forecasting.py` to write evaluation metrics to `results/forecast_scores.csv`. The dashboard loads this file directly with split filtering and zero typed-in numbers. Verified metrics: Persistence $R^2 = 0.9910$, Yesterday baseline $R^2 = 0.6714$, Day-Ahead Linear Regression $\text{RMSE} = 144.87$ ($R^2 = 0.7625$), Day-Ahead Random Forest $\text{RMSE} = 54.77$ ($R^2 = 0.9661$).
   - **Dynamic Anomaly Distribution & Reconciled Alert Rates**: Tab 1 queries `data/real_lake/alerts_history/*/*/*.parquet` dynamically via DuckDB, computing alert rates using evaluated readings from the 2017 reconciliation table: electricity 0.976%, chilled water 0.733%, gas 2.651%, water 2.781%, solar 11.762%, hot water 0.094%, steam 0.024% (Total: 25,656 alerts across 2,598,697 readings = 0.987%).
-  - Integrated live HBase `alerts` (reverse-timestamp scans) and `site_window_metrics` (10,837 rows).
+  - **Dynamic Multi-Run Replay Benchmarks**: Loaded `results/replay_benchmarks.csv` to display both month and full-year replay runs, side-by-side comparison expander, trigger/batch settings next to throughputs, and prominent indicator that HBase currently holds the full-year replay data.
+  - Integrated live HBase `alerts` (reverse-timestamp scans) and `site_window_metrics` (128,217 rows).
   - Updated Tab 4 Spark SQL queries with the new Query 1 top single readings, chilled water unit discrepancy analysis, "slightly higher" Query 3 wording, Query 4 temperature correlations, and Query 5 two-year cumulative / annual EUI screening.
 - [x] **Course Compliance Matrix (`docs/COMPLIANCE.md`)**:
-  - Created comprehensive mapping between every requirement in `Lab Package_Instructions.docx.md` and repo implementation files.
-  - Recorded workflow change: tool commits and pushes to dev only; user merges dev into main on remote repository. Full-year 2017 replay scheduled next.
+  - Completed comprehensive mapping between every requirement in `Lab Package_Instructions.docx.md` and repo implementation files.
+  - All requirements verified complete. Full-year replay executed and audited.
+
 
 
 

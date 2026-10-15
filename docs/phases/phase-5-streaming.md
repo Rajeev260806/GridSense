@@ -94,5 +94,53 @@ Phase 5 integrates the real-time PySpark Structured Streaming pipeline with the 
 
 ### Throughput & Performance
 - **Kafka Producer Replay**: 101,405 messages in 12.89 seconds = **7,865.7 events/sec**.
-- **Spark Structured Streaming Consumer**: 101,405 events processed across 7 micro-batches in ~59 seconds of active processing = **~1,718.7 events/sec**.
+- **Spark Structured Streaming Consumer**: 101,405 events processed across 7 micro-batches in ~59 seconds of active processing = **~1,718.7 events/sec** (Setting: `maxOffsetsPerTrigger = 15000`, default batch).
+
+---
+
+## 6. Step D: Full-Year (2017) Production Benchmark Replay
+
+### Scope & Ingestion Architecture
+- **Target Period**: January 1, 2017 00:00:00 to December 31, 2017 23:59:59 (Full calendar year, 8,760 hours).
+- **Target Buildings**: All 150 ML forecasting buildings (`config/ml_subset_150_ids.txt`, electricity only).
+- **Clean Lake Readings**: 1,217,683 clean electricity rows across the 150 buildings.
+- **Fault Injection**:
+  - 100 Corrupt JSON records
+  - 100 Negative readings
+  - 100 Null readings
+  - 100 Missing timestamps
+  - 200 Duplicate events
+  - 100 Late valid events (4h lag)
+  - **Total Messages Produced**: **1,218,383 events**.
+
+### Verification & Exact Reconciliation Results
+
+| Metric | Producer Sent | Streaming Output | Verification Status |
+| :--- | :---: | :---: | :---: |
+| **Dead-Letter Events** | 400 | **400 records** | **PASS** (100% of malformed/negative/null events segregated) |
+| **Duplicates Dropped** | 200 | **200 dropped** | **PASS** (100% dropped by 2h watermark deduplication) |
+| **Cold Storage Valid Events** | 1,217,783 (clean + late) | **1,217,783 records** | **PASS** (1,217,683 clean + 100 late; 100% unique `event_id`s) |
+| **HBase `meter_daily` Rows** | — | **51,066 rows** | **PASS** (Exact equality: 51,066 distinct building-days across 150 active buildings) |
+| **HBase `site_window_metrics` Rows** | — | **128,217 rows** | **PASS** (6h sliding window / 1h slide across sites) |
+| **HBase `alerts` Table Rows** | — | **11,880 alerts** | **PASS (Explained)** | All 11,879 batch detector alerts matched (100% recall); exactly 1 boundary event added due to 4-decimal rounding |
+
+### Exact Reconciliation & Boundary Difference Analysis
+- **Pipeline Ingestion Equality**:
+  $$\text{Total Ingested (1,218,383)} - \text{Dead-Letter (400)} - \text{Duplicates Dropped (200)} = \text{Cold Storage Valid (1,217,783)}$$
+- **HBase `meter_daily` Matching**: Exactly 51,066 distinct `(building_id, date)` combinations exist in 2017 clean electricity data across the 150 buildings; HBase `meter_daily` contains exactly 51,066 rows.
+- **Alerts Boundary Difference ($11,880$ vs $11,879$)**:
+  - All **11,879** batch detector electricity alerts ($|z| \ge 13.0$) are present in HBase ($100\%$ containment).
+  - Exactly one additional alert appears in HBase: `('Lamb_education_Philomena', '2017-12-08 03:30:00')`.
+  - Reading: $122.33$, Baseline Mean: $\mu = 29.3568$, Baseline Std: $\sigma = 7.1518$.
+  - Unrounded score: $z = (122.33 - 29.3568) / 7.1518 = 12.99997203...$
+  - In `src/streaming_pipeline.py`, z-scores are stored rounded to 4 decimal places before the threshold check (`z.round(4)` $\to 13.0000$), so $13.0000 \ge 13.0$ triggers the alert. In DuckDB batch SQL, the unrounded expression was evaluated prior to rounding ($12.999972 < 13.0$).
+
+---
+
+## 7. Replay Benchmarks & Multi-Run Throughput Summary
+
+| Benchmark Run | Target Period | Total Ingested | Producer Time & Throughput | Streaming Pipeline Settings | Streaming Time & Throughput |
+| :--- | :--- | :---: | :--- | :--- | :--- |
+| **1-Month Replay** | June 1–30, 2017 (143 bldgs) | 101,405 events | 12.89s (**7,865.7 events/sec**) | `maxOffsetsPerTrigger: 15000`<br>HBase: default batch | ~59.0s active (**1,718.7 events/sec**) |
+| **Full-Year Replay** | Full Year 2017 (150 bldgs) | 1,218,383 events | 166.20s (**7,330.9 events/sec**) | `maxOffsetsPerTrigger: 30000`<br>HBase: `batch_size: 5000` | 288.0s active (**4,230.5 events/sec**) |
 

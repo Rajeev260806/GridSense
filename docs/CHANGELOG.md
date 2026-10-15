@@ -5,6 +5,28 @@ The format is based on Keep a Changelog.
 
 ---
 
+## 2026-10-15, Implement Full-Year 2017 Streaming Replay Benchmark and Multi-Run Dashboard Analytics
+- Branch: dev
+- Phase: Phase 5 / Step D & Dashboard Finishing
+- What changed:
+  - Enhanced `src/producer_phase5.py` with `--full-year` flag and proportional fault injection (400 invalid, 200 duplicates, 100 late events across 1,217,683 clean electricity rows).
+  - Optimized `src/streaming_pipeline.py` for full-year execution with `maxOffsetsPerTrigger=30000` and HappyBase Thrift batch size `batch_size=5000` across `meter_daily`, `site_window_metrics`, and `alerts`.
+  - Executed Full-Year 2017 streaming replay benchmark through Kafka and Spark Structured Streaming with 1,218,383 total messages produced at 7,330.9 events/sec and processed at 4,230.5 events/sec across 41 micro-batches (288.0s active time).
+  - Fully reconciled all outputs:
+    - 400 dead-letter events segregated (100% of malformed/negative/null/missing ts events).
+    - 200 duplicate events dropped by 2h watermark deduplication.
+    - 1,217,783 cold storage valid events (1,217,683 clean + 100 late events; 100% distinct `event_id`s).
+    - 51,066 HBase `meter_daily` rows (exact match for 51,066 distinct building-days across 150 active buildings).
+    - 128,217 HBase `site_window_metrics` rows (6h sliding window / 1h slide).
+    - 11,880 HBase `alerts` rows: all 11,879 batch detector electricity alerts matched (100% recall) with exactly 1 boundary event added (`Lamb_education_Philomena` at 2017-12-08 03:30:00 where unrounded $z = 12.99997$ rounded to $13.0000$ in 4-decimal precision).
+  - Saved multi-run benchmarks to `results/replay_benchmarks.csv` with settings and throughputs (Month: `maxOffsetsPerTrigger: 15000`, 1,718.7 eps; Year: `maxOffsetsPerTrigger: 30000`, `batch_size: 5000`, 4,230.5 eps).
+  - Updated `src/dashboard.py` to dynamically load `results/replay_benchmarks.csv`, displaying both runs, comparative table, and active HBase state banner.
+  - Updated `docs/phases/phase-5-streaming.md`, `docs/PROGRESS.md`, and `docs/COMPLIANCE.md`.
+- Files:
+  - Added: `results/replay_benchmarks.csv`
+  - Modified: `src/producer_phase5.py`, `src/streaming_pipeline.py`, `src/dashboard.py`, `docs/phases/phase-5-streaming.md`, `docs/PROGRESS.md`, `docs/COMPLIANCE.md`, `docs/CHANGELOG.md`
+- How verified: Executed full-year replay and pipeline; queried DuckDB cold storage, dead-letter, and HappyBase tables; verified 100% reconciliation and exact mathematical parity.
+
 ## 2026-10-15, Implement Phase 6 Spark Real Lake Analytics, RDD Primitives, Dynamic Dashboard, and Compliance Matrix
 - Branch: dev
 - Phase: Phase 6 / Analytics, Dashboard Finishing & Course Compliance

@@ -16,7 +16,7 @@ This document maps every requirement specified in the course syllabus and **`Lab
 | **ETL & Data Standardization** | Standardization, sorting, aggregation, validation, verification | **COMPLETE** | `src/batch_etl.py`, `src/aggregates.py`, `tests/test_real_lake.py` |
 | **ML Model & Analytics** | ML model production and analytics engine | **COMPLETE** | PySpark ML Linear Regression, Random Forest, Persistence baselines in `src/forecasting.py` |
 | **Real-Time Streaming** | Live stream processing, watermarks, sliding windows | **COMPLETE** | Kafka producer replay, PySpark Structured Streaming in `src/streaming_pipeline.py` |
-| **Full-Year 2017 Replay** | Full 1-year continuous streaming benchmark | **DEFERRED (Pending OK)** | 1-week and 1-month benchmarks complete; full year replay scheduled next |
+| **Full-Year 2017 Replay** | Full 1-year continuous streaming benchmark | **COMPLETE** | Executed 1,218,383 events across 150 buildings with exact reconciliation in `docs/phases/phase-5-streaming.md` and `results/replay_benchmarks.csv` |
 | **Main Branch Merge** | Remote merge dev into main | **User Remote Merge** | Workflow rule: Tool commits and pushes to dev; user merges dev into main on remote |
 
 ---
@@ -121,7 +121,8 @@ This document maps every requirement specified in the course syllabus and **`Lab
   - Query 3 Alerts: Performs real-time stream-static joins against `baseline_how` ($|z| \ge 13.0$) sinking to HBase `alerts` with reverse-timestamp row keys (`rev(t)|building_id`).
 - **Benchmark Replays Executed**:
   1. **1-Week Benchmark (June 5–11, 2017)**: 23,698 events produced; 23,668 cold storage valid events, 20 dead-letter, 10 duplicates dropped, 987 `meter_daily` rows ($141 \times 7$), 177 alerts (**100% exact match with batch detector**).
-  2. **1-Month Benchmark (June 1–30, 2017)**: 101,405 events produced (7,865.7 events/sec); 101,285 cold storage valid events, 80 dead-letter, 40 duplicates dropped, 4,251 `meter_daily` rows, 10,837 `site_window_metrics` rows, 808 alerts (**100% exact match with batch detector**).
+  2. **1-Month Benchmark (June 1–30, 2017)**: 101,405 events produced (7,865.7 events/sec in 12.89s); 101,285 cold storage valid events, 80 dead-letter, 40 duplicates dropped, 4,251 `meter_daily` rows, 10,837 `site_window_metrics` rows, 808 alerts (**100% exact match with batch detector**). Throughput: 1,718.7 events/sec (`maxOffsetsPerTrigger: 15000`, default batch).
+  3. **Full-Year Benchmark (2017 Full Year)**: 1,218,383 events produced (7,330.9 events/sec in 166.20s); 1,217,783 cold storage valid events, 400 dead-letter, 200 duplicates dropped, 51,066 `meter_daily` rows, 128,217 `site_window_metrics` rows, 11,880 alerts (**all 11,879 batch alerts matched 100% + 1 boundary reading** `Lamb_education_Philomena` at 2017-12-08 03:30:00 where unrounded $z = 12.99997$ rounded to $13.0000$ in 4-decimal precision). Throughput: 4,230.5 events/sec (`maxOffsetsPerTrigger: 30000`, HBase `batch_size: 5000`). Multi-run benchmarks saved to `results/replay_benchmarks.csv`.
 - **Verification Result**: Fully documented in [`docs/phases/phase-5-streaming.md`](file:///d:/GridSense/docs/phases/phase-5-streaming.md).
 
 ---
@@ -131,9 +132,9 @@ This document maps every requirement specified in the course syllabus and **`Lab
 
 - **Deployment**: Apache HBase 2.1 standalone with Thrift server on port 9090 and Master UI on port 16010 via Docker Compose (`docker-compose.yml`).
 - **Table Design**:
-  - `meter_daily` (Column Families `h` [hourly data], `a` [alerts]): Row key format `building_id|meter_type|yyyy-MM-dd`.
-  - `site_window_metrics` (Column Family `w` [window metrics]): Row key format `site_id|meter_type|window_start_ts`.
-  - `alerts` (Column Family `a` [anomaly details]): Row key format `rev(t)|building_id` where $\text{rev}(t) = 9999999999999 - \text{epoch\_ms}$ (13 digits), ensuring newest alerts appear first in forward range scans.
+  - `meter_daily` (Column Families `h` [hourly data], `a` [alerts]): Row key format `building_id|meter_type|yyyy-MM-dd`. Currently populated with 51,066 full-year rows.
+  - `site_window_metrics` (Column Family `w` [window metrics]): Row key format `site_id|meter_type|window_start_ts`. Currently populated with 128,217 full-year sliding window rows.
+  - `alerts` (Column Family `a` [anomaly details]): Row key format `rev(t)|building_id` where $\text{rev}(t) = 9999999999999 - \text{epoch\_ms}$ (13 digits), ensuring newest alerts appear first in forward range scans. Currently populated with 11,880 full-year alert rows.
 - **Verification Result**: Verified live connectivity, cell updates, and reverse-timestamp scans via `happybase` client and Streamlit live inspector.
 
 ---
@@ -143,9 +144,9 @@ This document maps every requirement specified in the course syllabus and **`Lab
 
 - **Implementation**: Streamlit Mission Control Dashboard ([`src/dashboard.py`](file:///d:/GridSense/src/dashboard.py)) running on `http://localhost:8501`.
 - **Panels Verified Live**:
-  1. **Top KPI Summary Cards**: Month benchmark replay statistics (101,405 events, 80 dead-letter, 40 duplicates dropped, 7,865.7 events/sec).
-  2. **Live Anomaly Alerts (HBase)**: Real-time query of HBase `alerts` table + 2017 meter-type alert distribution chart with exact reconciled alert rates.
-  3. **Site Sliding Windows (HBase)**: Real-time query of 10,837 sliding window rows in `site_window_metrics` + rolling demand box plot.
+  1. **Top KPI Summary Cards**: Dynamic replay statistics loaded from `results/replay_benchmarks.csv` supporting month and full-year views with active HBase status banner.
+  2. **Live Anomaly Alerts (HBase)**: Real-time query of HBase `alerts` table (11,880 rows) + 2017 meter-type alert distribution chart with exact reconciled alert rates.
+  3. **Site Sliding Windows (HBase)**: Real-time query of 128,217 sliding window rows in `site_window_metrics` + rolling demand box plot.
   4. **ML Forecasting & Baselines**: Dynamic score table loaded from `results/forecast_scores.csv` with persistence baselines and commentary.
   5. **Spark SQL & Lake Analytics**: Interactive view of all 8 Spark SQL analyses + live DuckDB SQL console.
   6. **Architecture & Stack Diagnostics**: Port status (Kafka 9092, HBase Thrift 9090, HBase UI 16010) and architecture diagram.
@@ -157,5 +158,5 @@ This document maps every requirement specified in the course syllabus and **`Lab
 
 | Item | Current Status | Rationale | Next Action |
 | :--- | :---: | :--- | :--- |
-| **Full-Year 2017 Streaming Replay** | **Ready to Execute** | 1-week and 1-month benchmarks complete; full year replay scheduled next. | Run full-year replay with exact reconciliation. |
+| **Full-Year 2017 Streaming Replay** | **COMPLETE & AUDITED** | All 1,218,383 events replayed; exact storage reconciliation and 1-alert boundary difference documented. | Done. Both month and year benchmarks recorded in `results/replay_benchmarks.csv`. |
 | **Merge `dev` into `main`** | **User Action on Remote** | Updated workflow: tool pushes dev to origin; user merges on remote. | User merges dev into main on remote after push. |

@@ -9,28 +9,47 @@ from kafka import KafkaProducer
 KAFKA_BOOTSTRAP = "localhost:9092"
 TOPIC_NAME = "energy_readings"
 
-def run_phase5_producer(start_date="2017-06-05", end_date="2017-06-11", seed=42):
-    print(f"=== GridSense Phase 5 Producer Replay: {start_date} to {end_date} ===")
+def run_phase5_producer(start_date="2017-06-05", end_date="2017-06-11", full_year=False, seed=42):
+    if full_year:
+        print("=== GridSense Phase 5 Producer Replay: FULL YEAR 2017 ===")
+    else:
+        print(f"=== GridSense Phase 5 Producer Replay: {start_date} to {end_date} ===")
     random.seed(seed)
     
     con = duckdb.connect()
     
     # 1. Load clean 2017 electricity data for the 150 ML forecasting buildings
-    print(f"Loading electricity readings from data/real_lake/clean_long/ for {start_date} to {end_date}...")
-    query = f"""
-    WITH targets AS (
-        SELECT column0 as building_id FROM read_csv_auto('config/ml_subset_150_ids.txt', header=false)
-    )
-    SELECT 
-        e.building_id,
-        e.meter_type,
-        e.ts,
-        e.reading
-    FROM read_parquet('data/real_lake/clean_long/meter_type=electricity/year=2017/*/*.parquet', hive_partitioning=1) e
-    SEMI JOIN targets t ON e.building_id = t.building_id
-    WHERE e.ts >= TIMESTAMP '{start_date} 00:00:00' AND e.ts <= TIMESTAMP '{end_date} 23:59:59'
-    ORDER BY e.ts ASC, e.building_id ASC;
-    """
+    if full_year or (start_date == "2017-01-01" and end_date == "2017-12-31"):
+        print("Loading full year 2017 electricity data (all 1,217,683 partition rows across 150 buildings)...")
+        query = """
+        WITH targets AS (
+            SELECT column0 as building_id FROM read_csv_auto('config/ml_subset_150_ids.txt', header=false)
+        )
+        SELECT 
+            e.building_id,
+            e.meter_type,
+            e.ts,
+            e.reading
+        FROM read_parquet('data/real_lake/clean_long/meter_type=electricity/year=2017/*/*.parquet', hive_partitioning=1) e
+        SEMI JOIN targets t ON e.building_id = t.building_id
+        ORDER BY e.ts ASC, e.building_id ASC;
+        """
+    else:
+        print(f"Loading electricity readings from data/real_lake/clean_long/ for {start_date} to {end_date}...")
+        query = f"""
+        WITH targets AS (
+            SELECT column0 as building_id FROM read_csv_auto('config/ml_subset_150_ids.txt', header=false)
+        )
+        SELECT 
+            e.building_id,
+            e.meter_type,
+            e.ts,
+            e.reading
+        FROM read_parquet('data/real_lake/clean_long/meter_type=electricity/year=2017/*/*.parquet', hive_partitioning=1) e
+        SEMI JOIN targets t ON e.building_id = t.building_id
+        WHERE e.ts >= TIMESTAMP '{start_date} 00:00:00' AND e.ts <= TIMESTAMP '{end_date} 23:59:59'
+        ORDER BY e.ts ASC, e.building_id ASC;
+        """
     df = con.execute(query).df()
     con.close()
     
@@ -49,12 +68,15 @@ def run_phase5_producer(start_date="2017-06-05", end_date="2017-06-11", seed=42)
     )
     
     # 3. Seeded Fault Indices:
-    # Scale proportionally for 1 month vs 1 week
-    if total_clean > 50000:
-        n_corrupt, n_neg, n_null, n_nots = 20, 20, 20, 20
+    # Scale proportionally for 1 year vs 1 month vs 1 week
+    if total_clean > 500000:
+        n_corrupt, n_neg, n_null, n_nots = 100, 100, 100, 100  # 400 total invalid / dead-letter
+        n_dups, n_late = 200, 100
+    elif total_clean > 50000:
+        n_corrupt, n_neg, n_null, n_nots = 20, 20, 20, 20     # 80 total invalid / dead-letter
         n_dups, n_late = 40, 20
     else:
-        n_corrupt, n_neg, n_null, n_nots = 5, 5, 5, 5
+        n_corrupt, n_neg, n_null, n_nots = 5, 5, 5, 5         # 20 total invalid / dead-letter
         n_dups, n_late = 10, 5
         
     step = total_clean // 6
@@ -191,6 +213,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="GridSense Phase 5 Kafka Replay Producer")
     parser.add_argument("--start", default="2017-06-05", help="Start date (YYYY-MM-DD)")
     parser.add_argument("--end", default="2017-06-11", help="End date (YYYY-MM-DD)")
+    parser.add_argument("--full-year", action="store_true", help="Replay full year 2017")
     parser.add_argument("--seed", type=int, default=42, help="Random seed")
     args = parser.parse_args()
-    run_phase5_producer(start_date=args.start, end_date=args.end, seed=args.seed)
+    run_phase5_producer(start_date=args.start, end_date=args.end, full_year=args.full_year, seed=args.seed)
