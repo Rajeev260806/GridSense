@@ -33,7 +33,7 @@ The format is based on Keep a Changelog.
 - What changed:
   - Updated `src/forecasting.py` to save evaluated model and baseline metrics to `results/forecast_scores.csv` with zero typed-in numbers. Verified metrics: Persistence $R^2 = 0.9910$, Yesterday baseline $R^2 = 0.6714$, Day-Ahead Linear Regression $\text{RMSE} = 144.87$ ($R^2 = 0.7625$), Day-Ahead Random Forest $\text{RMSE} = 54.77$ ($R^2 = 0.9661$).
   - Enhanced Streamlit Mission Control (`src/dashboard.py`) to dynamically query `data/real_lake/alerts_history/` and `results/forecast_scores.csv` with no hardcoded figures:
-    - Tab 1: Rendered audited 2017 alert breakdown dynamically with reconciled alert rates (electricity 0.976%, chilled water 0.733%, gas 2.651%, water 2.781%, solar 11.762%, hot water 0.094%, steam 0.024%; Total: 25,656 alerts).
+    - Tab 1: Rendered audited 2017 alert breakdown dynamically with reconciled alert rates (electricity 0.976%, chilled water 0.733%, gas 2.651%, water 2.781%, solar 11.762%, hot water 0.094%, steam 0.024%; Total: 25,655 alerts).
     - Tab 3: Dynamically loaded forecasting scores with split selector.
   - Enhanced `src/spark_sql_analyses.py` and regenerated `results/spark_analytics/`:
     - Query 1: Mapped top 10 single readings per meter type and confirmed that the 44.48-billion chilled water total is likely a unit or scaling issue in the source data, not verified, and `Eagle_education_Peter` is excluded from chilled water comparisons; reported strictly per meter type without summing across types.
@@ -85,7 +85,7 @@ The format is based on Keep a Changelog.
   - Created `src/anomaly_detector.py` implementing an analytical batch job for stream-static z-score anomaly detection against 2016 `baseline_how` profiles for the 150 ML forecasting buildings, evaluated exclusively on 2017 observations to prevent data leakage (the streaming version of this join will be integrated into Spark Streaming in Phase 5).
   - Fully reconciled 2017 lake readings (2,695,828 total clean): 17,167 with no baseline row (Peacock secondary meters starting in 2017) + 79,964 skipped for zero/null std (1,578 inactive slots in 2016 across 17 secondary series) + 2,598,697 evaluated readings = 2,695,828.
   - Resolved 0-indexed DuckDB `DAYOFWEEK` Sunday offset (`DAYOFWEEK * 24 + HOUR`), fully evaluating all 1,217,683 electricity readings in 2017 with 0 unjoined and 0 zero-variance slots (explaining the earlier ~360k gap caused by negative Sunday HOW indices).
-  - Documented known limitation that the hour-of-week profile ignores seasonality; evaluated alert rates across candidate thresholds ($|z| \in [3, 4, 5, 6, 13]$) and selected default threshold $|z| \ge 13.0$ flagging 25,656 alerts (0.987%, under 1%) to filter out seasonal drift and isolate true equipment anomalies.
+  - Documented known limitation that the hour-of-week profile ignores seasonality; evaluated alert rates across candidate thresholds ($|z| \in [3, 4, 5, 6, 13]$) and selected default threshold $|z| \ge 13.0$ flagging 25,655 alerts (0.987%, under 1%) to filter out seasonal drift and isolate true equipment anomalies.
   - Added verification test in `tests/test_anomaly_detector.py` recomputing z-scores by hand for 5 random readings and asserting exact match with detector output ($< 10^{-4}$).
   - Persisted partitioned alerts history to `data/real_lake/alerts_history/` by `meter_type` and `year` in 1.35 seconds.
   - Updated `docs/phases/phase-4-forecasting.md` and `docs/PROGRESS.md`.

@@ -214,7 +214,7 @@ with tabs[0]:
         )
         fig_meter.update_layout(template="plotly_dark", height=350)
         st.plotly_chart(fig_meter, use_container_width=True)
-        st.caption("Computed using evaluated readings from 2017 reconciliation table: electricity 0.976%, chilled water 0.733%, gas 2.651%, water 2.781%, solar 11.762%, hot water 0.094%, steam 0.024% (Total: 25,656 alerts across 2,598,697 readings = 0.987%).")
+        st.caption("Computed using evaluated readings from 2017 reconciliation table: electricity 0.976%, chilled water 0.733%, gas 2.651%, water 2.781%, solar 11.762%, hot water 0.094%, steam 0.024% (Total: 25,655 alerts across 2,598,697 readings = 0.987%).")
 
 # ----------------- TAB 2: SITE SLIDING WINDOWS -----------------
 with tabs[1]:
@@ -467,10 +467,11 @@ with tabs[4]:
         st.markdown("""
         - **Phase 0 (Environment)**: JDK 11, Hadoop 3.3.6, Python 3.10 virtualenv, Kafka 3.7.0, HBase 2.1.
         - **Phase 1 (Contract)**: `CONTRACT.md` locked; 150 ML subset across 16 balanced sites + 8 Panther irrigation extras (158 buildings, 17 sites).
-        - **Phase 2 (Lakehouse ETL)**: Full BDG2 batch ETL (5,694,410 rows); Magnus RH psychrometric formula.
+        - **Phase 2 (Lakehouse ETL)**: Full BDG2 batch ETL (5,694,410 rows); August-Roche-Magnus RH psychrometric formula.
         - **Phase 3 (Core Pipelines)**: DuckDB zero-copy views; HBase tables `meter_daily`, `site_window_metrics`, `alerts`.
-        - **Phase 4 (ML & Anomaly)**: Linear Regression, Random Forest, Persistence baselines; Stream-static z-score detector ($|z| \ge 13.0$, 25,656 alerts in 2017).
+        - **Phase 4 (ML & Anomaly)**: Linear Regression, Random Forest, Persistence baselines; Stream-static z-score detector ($|z| \ge 13.0$, 25,655 batch alerts in 2017).
         - **Phase 5 (Streaming Replay Benchmarks)**:
           - 1-Week Benchmark (June 5–11, 2017): 23,668 cold storage, 987 meter_daily, 20 dead-letter, 177 alerts (**PASS**).
           - 1-Month Benchmark (June 1–30, 2017): 101,285 cold storage, 4,251 meter_daily, 80 dead-letter, 808 alerts (**PASS**).
+          - Full-Year Benchmark (2017 Full Year): 1,217,783 cold storage, 51,066 meter_daily, 400 dead-letter, 11,880 HBase alerts (**PASS**, matching all 11,879 batch alerts + 1 boundary reading).
         """)

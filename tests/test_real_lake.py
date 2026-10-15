@@ -136,9 +136,38 @@ def run_real_lake_verification():
     
     assert sample_actual == sample_expected, f"Mismatch in sample recomputation for {sample_building}!"
     print(f"PASS: Sample recomputation for {sample_building} ({sample_meter}) strictly matches 2016 clean_long.")
+
+    # 7. V6: Alerts History Row Counts and Per-Meter Breakdown
+    print("\n--- V6: Alerts History Reconciliation Checks ---")
+    total_alerts = con.execute("""
+        SELECT count(*) 
+        FROM read_parquet('data/real_lake/alerts_history/*/*/*.parquet', hive_partitioning=1)
+        WHERE year = 2017
+    """).fetchone()[0]
+    print(f"Total 2017 Alerts in Lake: {total_alerts}")
+    assert total_alerts == 25655, f"Expected 25,655 alerts, got {total_alerts}"
+
+    per_meter_alerts = dict(con.execute("""
+        SELECT meter_type, count(*) 
+        FROM read_parquet('data/real_lake/alerts_history/*/*/*.parquet', hive_partitioning=1)
+        WHERE year = 2017
+        GROUP BY meter_type
+    """).fetchall())
+    expected_meter_alerts = {
+        "electricity": 11879,
+        "gas": 4262,
+        "chilledwater": 4205,
+        "solar": 3038,
+        "water": 1957,
+        "hotwater": 244,
+        "steam": 70
+    }
+    assert per_meter_alerts == expected_meter_alerts, f"Mismatch in V6 meter alert counts: {per_meter_alerts}"
+    print("PASS: V6 Verified (exactly 25,655 alerts across all 7 active meter types in 2017).")
     
     con.close()
-    print("\nALL Real Lake Verification Checks V1 - V5 PASSED SUCCESSFULLY!")
+    print("\nALL Real Lake Verification Checks V1 - V6 PASSED SUCCESSFULLY!")
 
 if __name__ == "__main__":
     run_real_lake_verification()
+

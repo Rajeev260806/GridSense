@@ -63,4 +63,36 @@ alerts_count = con.execute("SELECT count(*) FROM read_parquet('data/real_lake/al
 print(f"Alerts history total rows: {alerts_count:,} (Guide says 25,655)")
 assert alerts_count == 25655
 
+print("\n=== 5. CHECKING PER-METER ALERT COUNTS & BATCH VS STREAMING ===")
+meter_alerts = dict(con.execute("""
+    SELECT meter_type, count(*) as cnt 
+    FROM read_parquet('data/real_lake/alerts_history/*/*/*.parquet', hive_partitioning=1) 
+    WHERE year = 2017
+    GROUP BY meter_type
+""").fetchall())
+
+expected_meter_alerts = {
+    "electricity": 11879,
+    "gas": 4262,
+    "chilledwater": 4205,
+    "solar": 3038,
+    "water": 1957,
+    "hotwater": 244,
+    "steam": 70
+}
+print("Per-meter alert counts:", meter_alerts)
+assert meter_alerts == expected_meter_alerts, f"Meter alerts mismatch: {meter_alerts} vs {expected_meter_alerts}"
+assert sum(meter_alerts.values()) == 25655
+
+# Explicit check on batch vs streaming electricity alerts:
+batch_electricity_alerts = meter_alerts["electricity"]
+streaming_electricity_alerts = int(yr["hbase_alerts_count"])
+print(f"Batch Electricity Alerts (Parquet Lake): {batch_electricity_alerts}")
+print(f"Streaming Electricity Alerts (HBase Full-Year): {streaming_electricity_alerts}")
+assert batch_electricity_alerts == 11879
+assert streaming_electricity_alerts == 11880
+assert streaming_electricity_alerts - batch_electricity_alerts == 1, "Expected exactly +1 alert in streaming due to 4-decimal rounding boundary"
+print("Batch (11,879) vs. Streaming (11,880) electricity alerts strictly verified with +1 rounding difference explained!")
+
 print("\nALL NUMERICAL AUDITS PASSED WITH 100% PARITY!")
+

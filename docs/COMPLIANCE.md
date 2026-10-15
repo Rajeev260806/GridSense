@@ -100,7 +100,7 @@ This document maps every requirement specified in the course syllabus and **`Lab
     - Day-Ahead: Random Forest (MAE 20.94, **RMSE = 54.77**, R² 0.9661) and Linear Regression (MAE 21.79, **RMSE = 144.87**, R² 0.7625) vs. Yesterday Baseline (MAE 17.07, RMSE 170.43, **R² = 0.6714**).
 - **Anomaly Detection Implementation**: [`src/anomaly_detector.py`](file:///d:/GridSense/src/anomaly_detector.py)
   - Stream-static z-score anomaly detector evaluated on 2017 observations against 2016 `baseline_how`.
-  - Default threshold $|z| \ge 13.0$ flags exactly 25,656 alerts across 2,598,697 evaluated readings (**0.987%** fleet rate).
+  - Default threshold $|z| \ge 13.0$ flags exactly 25,655 alerts across 2,598,697 evaluated readings (**0.987%** fleet rate).
   - Reconciled 2017 alert rates per meter type: Electricity 0.976%, Chilled Water 0.733%, Gas 2.651%, Water 2.781%, Solar 11.762%, Hot Water 0.094%, Steam 0.024%.
 - **Verification Result**: [`tests/test_anomaly_detector.py`](file:///d:/GridSense/tests/test_anomaly_detector.py) passes hand-recomputation test ($< 10^{-4}$ tolerance).
 
