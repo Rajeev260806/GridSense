@@ -213,7 +213,16 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="GridSense Phase 5 Kafka Replay Producer")
     parser.add_argument("--start", default="2017-06-05", help="Start date (YYYY-MM-DD)")
     parser.add_argument("--end", default="2017-06-11", help="End date (YYYY-MM-DD)")
-    parser.add_argument("--full-year", action="store_true", help="Replay full year 2017")
+    parser.add_argument("--month", action="store_true", help="Replay 1-month benchmark (June 1–30, 2017)")
+    parser.add_argument("--year", "--full-year", dest="full_year", action="store_true", help="Replay full year 2017")
     parser.add_argument("--seed", type=int, default=42, help="Random seed")
     args = parser.parse_args()
-    run_phase5_producer(start_date=args.start, end_date=args.end, full_year=args.full_year, seed=args.seed)
+    
+    start_date = args.start
+    end_date = args.end
+    if args.month:
+        start_date = "2017-06-01"
+        end_date = "2017-06-30"
+        
+    run_phase5_producer(start_date=start_date, end_date=end_date, full_year=args.full_year, seed=args.seed)
+

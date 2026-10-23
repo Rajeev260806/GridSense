@@ -313,7 +313,17 @@ def run_streaming_pipelines(duration_seconds: int = 50, threshold: float = 13.0)
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="GridSense Phase 5 Streaming Pipeline")
-    parser.add_argument("--duration", type=int, default=50, help="Duration to run streaming pipeline in seconds")
+    parser.add_argument("--duration", type=int, default=60, help="Duration to run streaming pipeline in seconds (default: 60)")
     parser.add_argument("--threshold", type=float, default=13.0, help="Z-score anomaly threshold (default: 13.0)")
+    parser.add_argument("--month", action="store_true", help="Run pipeline for 1-month benchmark duration (120s)")
+    parser.add_argument("--year", "--full-year", dest="year", action="store_true", help="Run pipeline for full-year benchmark duration (360s)")
     args = parser.parse_args()
-    run_streaming_pipelines(duration_seconds=args.duration, threshold=args.threshold)
+    
+    duration = args.duration
+    if args.month:
+        duration = 120
+    elif args.year:
+        duration = 360
+        
+    run_streaming_pipelines(duration_seconds=duration, threshold=args.threshold)
+

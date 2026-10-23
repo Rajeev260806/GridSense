@@ -38,3 +38,7 @@ jdk11/
 jdk11.zip
 hadoop/
 scratch/
+
+# Temporary files
+~$*
+*.tmp
